@@ -42,7 +42,13 @@ async function story3d(){
   {const n=1600,p=new Float32Array(n*3);const r=RC.rng(7);for(let i=0;i<n;i++){const th=r()*Math.PI*2,ph=Math.acos(r()*1.6-0.6),R=50+r()*40;p[i*3]=R*Math.sin(ph)*Math.cos(th);p[i*3+1]=R*Math.cos(ph);p[i*3+2]=R*Math.sin(ph)*Math.sin(th)}
    const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));scene.add(new T.Points(g,new T.PointsMaterial({color:0xdcebff,size:.22,map:dotTex,transparent:true,opacity:.85,fog:false,depthWrite:false})))}
   // ground
-  const ground=new T.Mesh(new T.CircleGeometry(14,64),new T.MeshBasicMaterial({map:ctex(256,256,(g,w,h)=>{const r=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);r.addColorStop(0,'#1c1410');r.addColorStop(.5,'#0d0a0c');r.addColorStop(1,'rgba(7,6,10,0)');g.fillStyle=r;g.fillRect(0,0,w,h)}),transparent:true,depthWrite:false}));
+  const ground=new T.Mesh(new T.CircleGeometry(14,64),new T.MeshBasicMaterial({map:ctex(256,256,(g,w,h)=>{const r=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);r.addColorStop(0,'#1c1410');r.addColorStop(.5,'#0d0a0c');r.addColorStop(1,'rgba(7,6,10,0)');g.fillStyle=r;g.fillRect(0,0,w,h);
+    // glowing Bitcoin roots spreading from the trunk
+    const rr=RC.rng(99);g.lineCap='round';g.shadowColor='#f7931a';
+    const root=(x,y,a,len,wd,d)=>{if(d>5||len<4)return;const x2=x+Math.cos(a)*len,y2=y+Math.sin(a)*len;g.strokeStyle='rgba(255,'+(150+d*15)+',60,'+(.85-d*.12)+')';g.shadowBlur=14-d*2;g.lineWidth=wd;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo((x+x2)/2+(rr()-.5)*len*.5,(y+y2)/2+(rr()-.5)*len*.5,x2,y2);g.stroke();
+      root(x2,y2,a+(rr()-.5)*.9,len*.72,wd*.68,d+1);if(rr()<.55)root(x2,y2,a+(rr()>.5?1:-1)*(.5+rr()*.6),len*.6,wd*.6,d+1)};
+    for(let i=0;i<11;i++){const a=i/11*Math.PI*2+rr()*.3;root(w/2+Math.cos(a)*w*.045,h/2+Math.sin(a)*h*.045,a,w*.07+rr()*w*.05,5,0)}
+  }),transparent:true,depthWrite:false}));
   ground.rotation.x=-Math.PI/2;scene.add(ground);
   // bark
   const barkTex=ctex(512,256,(g,w,h)=>{g.fillStyle='#3a2416';g.fillRect(0,0,w,h);const r=RC.rng(3);for(let i=0;i<900;i++){const x=r()*w,l=20+r()*120;g.strokeStyle=r()>.5?'rgba(120,80,50,.55)':'rgba(15,8,4,.6)';g.lineWidth=1+r()*3;g.beginPath();g.moveTo(x,r()*h);g.lineTo(x+(r()-.5)*6,r()*h+l);g.stroke()}});
@@ -71,8 +77,21 @@ async function story3d(){
   const leafN=1500,lp=new Float32Array(leafN*3),lc=new Float32Array(leafN*3);
   {const r=RC.rng(11),a=new T.Color(0x8fd0ff),b=new T.Color(0xb8f0d8),o=new T.Color(0xffc65a);for(let i=0;i<leafN;i++){const th=r()*Math.PI*2,u=r()*2-1,R=Math.cbrt(r());const s=Math.sqrt(1-u*u);lp[i*3]=3.6*R*s*Math.cos(th);lp[i*3+1]=2.1*R*u;lp[i*3+2]=3.6*R*s*Math.sin(th);const c=r()<.08?o:r()<.6?a:b;lc[i*3]=c.r;lc[i*3+1]=c.g;lc[i*3+2]=c.b}}
   const lg=new T.BufferGeometry();lg.setAttribute('position',new T.BufferAttribute(lp,3));lg.setAttribute('color',new T.BufferAttribute(lc,3));
-  const leafMat=new T.PointsMaterial({size:.16,map:dotTex,vertexColors:true,transparent:true,opacity:.9,blending:T.AdditiveBlending,depthWrite:false});
+  const leafMat=new T.PointsMaterial({size:.12,map:dotTex,vertexColors:true,transparent:true,opacity:.5,blending:T.AdditiveBlending,depthWrite:false});
   const canopy=new T.Points(lg,leafMat);scene.add(canopy);
+  // rising sparks (sats) around the tree
+  const SPK=320,sp=new Float32Array(SPK*3),sv=new Float32Array(SPK);
+  {const r=RC.rng(21);for(let i=0;i<SPK;i++){const a=r()*Math.PI*2,d=1.3+r()*5;sp[i*3]=Math.cos(a)*d;sp[i*3+1]=r()*9;sp[i*3+2]=Math.sin(a)*d;sv[i]=.25+r()*.6}}
+  const sg=new T.BufferGeometry();sg.setAttribute('position',new T.BufferAttribute(sp,3));
+  const sparkMat=new T.PointsMaterial({size:.13,map:dotTex,color:0xffb340,transparent:true,opacity:.95,blending:T.AdditiveBlending,depthWrite:false});
+  const sparks=new T.Points(sg,sparkMat);scene.add(sparks);
+  // Solana aurora curtains in the sky
+  const aurTex=ctex(512,256,(g,w,h)=>{const x=g.createLinearGradient(0,0,w,0);x.addColorStop(0,'rgba(20,241,149,0)');x.addColorStop(.2,'rgba(20,241,149,.9)');x.addColorStop(.5,'rgba(143,208,255,.9)');x.addColorStop(.8,'rgba(153,69,255,.9)');x.addColorStop(1,'rgba(153,69,255,0)');g.fillStyle=x;g.fillRect(0,0,w,h);
+    g.globalCompositeOperation='destination-in';const y=g.createLinearGradient(0,0,0,h);y.addColorStop(0,'rgba(0,0,0,0)');y.addColorStop(.35,'rgba(0,0,0,.9)');y.addColorStop(.55,'rgba(0,0,0,.5)');y.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=y;g.fillRect(0,0,w,h);
+    g.globalCompositeOperation='destination-out';const r=RC.rng(4);for(let i=0;i<140;i++){g.fillStyle='rgba(0,0,0,'+(r()*.5)+')';g.fillRect(r()*w,0,1+r()*5,h)}});
+  const auroras=[];
+  for(let i=0;i<3;i++){const m=new T.Mesh(new T.PlaneGeometry(70,20,40,1),new T.MeshBasicMaterial({map:aurTex,transparent:true,opacity:.0,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false}));
+    m.position.set(-8+i*9,15+i*2.5,-34-i*6);m.rotation.set(-.15,(i-1)*.35,(i-1)*.06);m.userData.base=m.geometry.attributes.position.array.slice();scene.add(m);auroras.push(m)}
   // time tunnel: one ring per year, 2009..now, going down
   const tunnel=new T.Group();scene.add(tunnel);
   const nowY=new Date().getUTCFullYear(), years=[];for(let y=nowY;y>=2009;y--)years.push(y);
@@ -90,7 +109,13 @@ async function story3d(){
   {const gd=new T.Mesh(new T.CircleGeometry(1.4,64),new T.MeshBasicMaterial({map:ctex(256,256,(g,w,h)=>{const r=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);r.addColorStop(0,'#fff6dc');r.addColorStop(.35,'#f7931a');r.addColorStop(1,'rgba(247,147,26,0)');g.fillStyle=r;g.fillRect(0,0,w,h)}),transparent:true,blending:T.AdditiveBlending,depthWrite:false}));gd.rotation.x=-Math.PI/2;gd.position.y=TOP-(years.length-1)*STEP-1.2;tunnel.add(gd)}
   const wall=new T.Mesh(new T.CylinderGeometry(3.4,3.4,years.length*STEP+6,48,1,true),new T.MeshBasicMaterial({map:barkTex,side:T.BackSide,transparent:true,opacity:.0,color:0x7a5030}));
   wall.position.y=TOP-(years.length*STEP)/2;tunnel.add(wall);
+  // warp streaks inside the trunk
+  {const n=700,pp=new Float32Array(n*6),r=RC.rng(31),len=years.length*STEP;for(let i=0;i<n;i++){const a=r()*Math.PI*2,d=2.4+r()*1.0,y=TOP-r()*len,l=.6+r()*1.8;pp.set([Math.cos(a)*d,y,Math.sin(a)*d,Math.cos(a)*d,y-l,Math.sin(a)*d],i*6)}
+   const lg2=new T.BufferGeometry();lg2.setAttribute('position',new T.BufferAttribute(pp,3));tunnel.add(new T.LineSegments(lg2,new T.LineBasicMaterial({color:0xffc070,transparent:true,opacity:.35,blending:T.AdditiveBlending,depthWrite:false})))}
   const bottomY=TOP-(years.length-1)*STEP;
+  // bloom (optional: falls back to plain rendering if the add-on scripts didn't load)
+  let composer=null,bloom=null;
+  try{if(T.EffectComposer&&T.UnrealBloomPass){composer=new T.EffectComposer(renderer);composer.addPass(new T.RenderPass(scene,cam));bloom=new T.UnrealBloomPass(new T.Vector2(512,512),.85,.55,.62);composer.addPass(bloom)}}catch(e){composer=null}
 
   // camera keyframes [p, pos, look, upZ]
   const V=(x,y,z)=>new T.Vector3(x,y,z);
@@ -99,7 +124,7 @@ async function story3d(){
   let P=0,target=0,W=1,H=1,running=false,visible=true,t0=performance.now();
   const caps=$$('.cap'), dots=$$('.prog b'), chip=$('#yearchip'), hint=$('#hint');
   const ranges=[[-1,.1],[.13,.3],[.33,.5],[.55,.8],[.84,2]];
-  function size(){const r=cv.getBoundingClientRect();W=r.width;H=r.height;renderer.setSize(W,H,false);cam.aspect=W/H;cam.fov=W<700?56:42;cam.updateProjectionMatrix()}
+  function size(){const r=cv.getBoundingClientRect();W=r.width;H=r.height;renderer.setSize(W,H,false);if(composer){composer.setPixelRatio(Math.min(2,devicePixelRatio||1));composer.setSize(W,H);bloom.resolution.set(W/2,H/2)}cam.aspect=W/H;cam.fov=W<700?56:42;cam.updateProjectionMatrix()}
   function progress(){const s=$('#story'),r=s.getBoundingClientRect();return Math.max(0,Math.min(1,-r.top/(r.height-innerHeight)))}
   let last=performance.now();
   function frame(now){
@@ -114,15 +139,19 @@ async function story3d(){
     cap.position.y=Ht+.002;capBase.position.y=Ht+.001;
     canopy.position.y=Ht+1.5;canopy.scale.setScalar(.35+.65*ss(g));canopy.rotation.y=time*.05;
     const diving=Math.max(0,Math.min(1,(p-.56)/.08));
-    leafMat.opacity=.9*(1-Math.min(1,Math.max(0,(p-.28)/.1)));canopy.visible=leafMat.opacity>.01;
+    leafMat.opacity=.5*(1-Math.min(1,Math.max(0,(p-.28)/.1)));canopy.visible=leafMat.opacity>.01;
     side.material.opacity=1-diving;capMat.opacity=1-diving;capBase.material.opacity=1-diving;ground.material.opacity=1-diving;
     wall.material.opacity=.18*diving;tunnel.visible=p>.5;
     trunk.rotation.y=time*.06*(1-diving);
+    {const a=sg.attributes.position.array;for(let k=0;k<SPK;k++){a[k*3+1]+=sv[k]*dt;if(a[k*3+1]>Ht+6)a[k*3+1]=0}sg.attributes.position.needsUpdate=true;sparkMat.opacity=.95*(1-diving);sparks.visible=diving<1}
+    auroras.forEach((m,j)=>{const b=m.userData.base,ar=m.geometry.attributes.position.array;for(let k=0;k<ar.length;k+=3){ar[k+2]=b[k+2]+Math.sin(b[k]*.18+time*.5+j)*2.2;ar[k+1]=b[k+1]+Math.sin(b[k]*.1+time*.3+j*2)*.8}m.geometry.attributes.position.needsUpdate=true;
+      m.material.opacity=(.45+.2*Math.sin(time*.6+j*2))*(1-Math.min(1,Math.max(0,(p-.36)/.14)))*Math.max(.35,1-diving)});
     // camera
     let i=0;while(i<K.length-2&&p>K[i+1][0])i++;
     const a=K[i],b=K[i+1],t=ss(Math.max(0,Math.min(1,(p-a[0])/(b[0]-a[0]))));
     const pos=a[1].clone().lerp(b[1],t), look=a[2].clone().lerp(b[2],t), uz=a[3]+(b[3]-a[3])*t;
     if(p<.3){pos.x+=Math.sin(time*.2)*.4;}
+    if(W/H>1.15&&p<.4){const sh=2.6*Math.min(1,(W/H-1.15)/.5)*(1-Math.max(0,(p-.22)/.18));pos.x-=sh;look.x-=sh}
     if(W/H<.8&&p<.5){const m=1+.55*(1-Math.max(0,(p-.3)/.2));pos.sub(look).multiplyScalar(m).add(look);look.y+=.8}
     cam.position.copy(pos);cam.up.set(0,1-uz,-uz).normalize();cam.lookAt(look);
     // year chip
@@ -132,7 +161,7 @@ async function story3d(){
     caps.forEach((c,j)=>c.classList.toggle('on',p>=ranges[j][0]&&p<ranges[j][1]));
     dots.forEach((d,j)=>d.classList.toggle('on',p>=ranges[j][0]&&p<ranges[j][1]));
     hint.style.opacity=p>.03?0:1;
-    renderer.render(scene,cam);
+    if(composer){bloom.strength=.75+.55*diving;composer.render()}else renderer.render(scene,cam);
     if(visible&&(Math.abs(target-P)>.0005||true))requestAnimationFrame(frame);else running=false;
   }
   function kick(){if(!running&&visible){running=true;requestAnimationFrame(frame)}}
@@ -265,7 +294,62 @@ renderForest();
   const top=POP.slice().sort((x,y)=>y.a.rings-x.a.rings||y.a.weight-x.a.weight).slice(0,10);
   $('#board tbody').innerHTML=top.map((t,i)=>`<tr class="${i===0?'rank1':''}"><td>${i+1}</td><td>Tree #${String(t.id).padStart(4,'0')}</td><td><span class="ring" style="background:${TIERCOL[t.a.tier]}"></span>${t.a.tierName}</td><td class="num">${t.a.rings}</td><td class="num">${t.a.halvingsSurvived.length}</td><td class="num">${year(t.a.oldestTime)}</td><td class="num">${t.a.weight}</td></tr>`).join('');
 }
+{const hd=[...$$('#board thead th')].map(t=>t.textContent);$$('#board tbody tr').forEach(tr=>[...tr.cells].forEach((c,i)=>c.dataset.l=hd[i]))}
 $('#finalTree').innerHTML=RC.renderTree(POP.slice().sort((x,y)=>y.a.rings-x.a.rings)[0].a,{seed:'final',now:NOW,label:false,idPrefix:'fin'});
+
+
+/* ---------- Film: the Bitcoin years ---------- */
+{
+  const T0=Date.UTC(2009,0,9)/1000, Y=y=>Date.UTC(y,0,20)/1000;
+  const FU=[{txid:'film0',vout:0,value:12e8,blockTime:T0},{txid:'film1',vout:0,value:3e8,blockTime:Y(2012)+200*86400},{txid:'film2',vout:0,value:2e8,blockTime:Y(2014)+60*86400},{txid:'film3',vout:0,value:1.5e8,blockTime:Y(2017)+90*86400},{txid:'film4',vout:0,value:1e8,blockTime:Y(2020)+40*86400},{txid:'film5',vout:0,value:.6e8,blockTime:Y(2023)+100*86400}];
+  const A=RC.analyze(FU,NOW), MAXK=A.rings;
+  const EV={2009:'Genesis. Block 0 is mined on 3 January.',2010:'Pizza Day. 10,000 BTC buys two pizzas.',2011:'One bitcoin is worth one dollar for the first time.',2012:'First halving. The block reward drops from 50 to 25 BTC.',2013:'Bitcoin crosses $1,000 for the first time.',2014:'Mt. Gox collapses. Self-custody becomes a creed.',2015:'Quiet years. The rings grow anyway.',2016:'Second halving. 25 down to 12.5 BTC.',2017:'SegWit activates. Bitcoin nears $20,000.',2018:'A long winter. Holders hold.',2019:'The thaw. Still holding.',2020:'Third halving. 12.5 down to 6.25 BTC.',2021:'Taproot activates in November.',2022:'Another winter. The patient keep growing.',2023:'Ordinals put art on Bitcoin.',2024:'Fourth halving. Runes launch at block 840,000.',2025:'Rings keep stacking.'};
+  const scr=$('#screen'),scrub=$('#fScrub'),play=$('#fPlay');
+  scrub.max=MAXK;$('#fEnd').textContent=String(2009+MAXK);
+  $('#fTrack').insertAdjacentHTML('beforeend',[2012,2016,2020,2024].filter(y=>y-2009<=MAXK).map(y=>`<i class="mk" style="left:calc(${(y-2009)/MAXK*100}% - 1px)"></i>`).join(''));
+  let k=0,timer=null,last=-1;
+  function show(n){k=n;scrub.value=n;const yr=2009+n;$('#fYear').textContent=yr;
+    $('#fEvent').textContent=n>=MAXK?'Today. How many rings is yours?':(EV[yr]||'Another ring.');
+    const ring=A.ringList[n-1];$('#fHeld').textContent=n?`${n} ${n===1?'ring':'rings'} · holding ${(ring?ring.heldSats:0)/1e8} BTC`:'The first coins land.';
+    const nxt=A.ringList[n],h=!!(nxt&&nxt.halving);$('#fHalv').classList.toggle('on',h);
+    if(h&&n!==last){scr.classList.add('flash');setTimeout(()=>scr.classList.remove('flash'),160)}last=n;
+    $('#filmTree').innerHTML=RC.renderTree(A,{seed:'film-genesis',upToRing:n,now:NOW,label:false,idPrefix:'fm'});}
+  function stop(){clearInterval(timer);timer=null;play.textContent='\u25b6';play.setAttribute('aria-label','Play')}
+  function start(){if(timer)return;if(k>=MAXK)show(0);play.textContent='\u275a\u275a';play.setAttribute('aria-label','Pause');timer=setInterval(()=>{if(k>=MAXK){stop();setTimeout(()=>{if(inView&&!RM&&!userPaused){show(0);start()}},3500);return}show(k+1)},950)}
+  let inView=false,userPaused=false;
+  play.onclick=()=>{if(timer){userPaused=true;stop()}else{userPaused=false;start()}};
+  scrub.addEventListener('input',()=>{userPaused=true;stop();show(+scrub.value)});
+  new IntersectionObserver(es=>{inView=es[0].isIntersecting;if(inView&&!RM&&!userPaused)start();else if(!inView)stop()},{threshold:.35}).observe(scr);
+  show(RM?MAXK:0);
+}
+
+/* ---------- Holo badge + tier ladder ---------- */
+{
+  const TS=[{btc:.004,fy:2023},{btc:.05,fy:2020},{btc:.4,fy:2017},{btc:3,fy:2015},{btc:25,fy:2013}];
+  const BK=['#6e5136','#5c4630','#4a3423','#6a2a1a','#5a1f16'], TH=['under 0.01 BTC','0.01 BTC +','0.1 BTC +','1 BTC +','10 BTC +'];
+  const trees=TS.map((t,i)=>RC.analyze(RC.sampleUtxos('holo-tier'+i,{firstYear:t.fy,btc:t.btc,count:5,now:NOW}),NOW));
+  let cur=2;
+  function pick(i){cur=i;const a=trees[i];$('#holoArt').innerHTML=RC.renderTree(a,{seed:'holo-tier'+i,now:NOW,label:false,idPrefix:'ho'});
+    $('#holoTitle').textContent=`${a.tierName} · ${a.rings} rings`;$('#holoSub').textContent=`${a.halvingsSurvived.length} halvings survived · soulbound to one wallet`;
+    $$('#ladder .rung').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
+  $('#ladder').innerHTML=RC.TIERS.map((t,i)=>`<button class="rung" data-i="${i}" aria-pressed="false"><span class="disc" style="--bk:${BK[i]};width:${26+i*8}px;height:${26+i*8}px"></span><span><b>${t.name}</b><small>${['A first seed planted','Taking root','Standing strong','Towering','The giants of the forest'][i]}</small></span><em>${TH[i]}</em></button>`).join('');
+  $('#ladder').addEventListener('click',e=>{const b=e.target.closest('.rung');if(b)pick(+b.dataset.i)});
+  pick(cur);
+  const card=$('#holoIn'),wrap=$('#holo');
+  if(!RM){wrap.addEventListener('pointermove',e=>{const r=wrap.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+      card.style.setProperty('--ry',((x-.5)*18)+'deg');card.style.setProperty('--rx',((.5-y)*14)+'deg');card.style.setProperty('--mx',(x*100)+'%');card.style.setProperty('--my',(y*100)+'%')});
+    wrap.addEventListener('pointerleave',()=>{card.style.setProperty('--rx','0deg');card.style.setProperty('--ry','0deg')})}
+}
+
+/* ---------- Forest ticker (sample activity) ---------- */
+{
+  const acts=['grew ring','merged an address','refreshed','was planted','survived the halving'];
+  const r=RC.rng(77);
+  const items=POP.slice(0,16).map(t=>{const a=t.a,act=acts[Math.floor(r()*acts.length)];
+    const what=act==='grew ring'?`grew ring ${a.rings}`:act==='survived the halving'?(a.halvingsSurvived.length?`held through ${a.halvingsSurvived[a.halvingsSurvived.length-1]}`:'took root'):act;
+    return `<div class="tk">${RC.renderTree(a,{seed:'tree'+t.id,now:NOW,label:false,bare:true,idPrefix:'tk'+t.id})}<b>Tree #${String(t.id).padStart(4,'0')}</b><span>${what}</span><span class="h">${a.tierName}</span></div>`}).join('');
+  $('#track').innerHTML=items+items.replace(/id="tk/g,'id="tk2').replace(/url\(#tk/g,'url(#tk2');
+}
 
 /* ---------- Airdrop builder ---------- */
 const CROWD=[];

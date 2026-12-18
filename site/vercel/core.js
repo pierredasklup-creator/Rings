@@ -17,6 +17,8 @@ var RC = (() => {
     return to;
   };
   var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // ../core/src/browser.ts
   var browser_exports = {};
   __export(browser_exports, {
     BARK: () => BARK,
@@ -42,6 +44,8 @@ var RC = (() => {
     sampleUtxos: () => sampleUtxos,
     tierFor: () => tierFor
   });
+
+  // ../core/src/calc.ts
   var SATS_PER_BTC = 1e8;
   var DAY = 86400;
   var YEAR = Math.round(365.2425 * DAY);
@@ -49,17 +53,26 @@ var RC = (() => {
   var MAX_RINGS = 32;
   var HALVINGS = [
     { height: 21e4, time: 1354116278, label: "2012" },
+    // 2012-11-28
     { height: 42e4, time: 1468082773, label: "2016" },
+    // 2016-07-09
     { height: 63e4, time: 1589225023, label: "2020" },
+    // 2020-05-11
     { height: 84e4, time: 1713571767, label: "2024" },
+    // 2024-04-20
     { height: 105e4, time: 1838e6, label: "2028" }
+    // ~2028 (estimate)
   ];
   var TIERS = [
     { id: 0, name: "Seed", minSats: 0 },
     { id: 1, name: "Sapling", minSats: 1e6 },
+    // 0.01 BTC
     { id: 2, name: "Oak", minSats: 1e7 },
+    // 0.1 BTC
     { id: 3, name: "Redwood", minSats: 1e8 },
+    // 1 BTC
     { id: 4, name: "Sequoia", minSats: 1e9 }
+    // 10 BTC
   ];
   function tierFor(sats) {
     let t = 0;
@@ -180,6 +193,8 @@ var RC = (() => {
     }
     return out;
   }
+
+  // ../core/src/render.ts
   var BARK = [
     { tier: "Seed", base: "#6e5136", hi: "#a07a52" },
     { tier: "Sapling", base: "#5c4630", hi: "#9c8160" },
@@ -341,6 +356,8 @@ var RC = (() => {
       ]
     };
   }
+
+  // ../core/src/message.ts
   var MESSAGE_HEADER = "RINGS v1: prove my Bitcoin, move nothing.";
   var MESSAGE_FOOTER = "Signing this does not move funds or approve any transaction.";
   function buildMessage(c) {

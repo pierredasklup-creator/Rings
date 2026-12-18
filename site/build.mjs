@@ -32,3 +32,20 @@ ${html}
 mkdirSync(join(here, "public"), { recursive: true });
 writeFileSync(join(here, "public/index.html"), page);
 console.log("dist/index.html", (html.length / 1024).toFixed(1) + " KB");
+
+// Split version for Vercel (site/vercel/): index.html + core.js + app.js. This is what is live.
+{
+  const src = readFileSync(join(here, "src.html"), "utf8");
+  const last = src.lastIndexOf("<script>\n{"), end = src.lastIndexOf("</script>");
+  const app = src.slice(last + 8, end).trim() + "\n";
+  const body = src.slice(0, last)
+    .replace("<script>/*__CORE__*/</script>", '<script src="core.js"></script>')
+    .replace(/<meta name="claude:(search|viewport-fit-sides)"[^>]*>\n/g, "") + '<script src="app.js"></script>\n';
+  const head = page.slice(0, page.indexOf("<body>") + 6);
+  const coreReadable = (await build({ entryPoints: [join(here, "../core/src/browser.ts")], bundle: true, format: "iife", globalName: "RC", write: false, target: "es2019", legalComments: "none" })).outputFiles[0].text;
+  mkdirSync(join(here, "vercel"), { recursive: true });
+  writeFileSync(join(here, "vercel/index.html"), head + "\n" + body + "</body>\n</html>\n");
+  writeFileSync(join(here, "vercel/app.js"), app);
+  writeFileSync(join(here, "vercel/core.js"), coreReadable);
+  console.log("vercel/ written");
+}

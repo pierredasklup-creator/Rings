@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--night:#07060a;--night2:#0d0c15;--panel:#13111b;--panel2:#1a1724;--line:rgba(255,236,210,.10);--ink:#f5efe4;--mute:#aaa3b6;--dim:#6f6a7c;--orange:#f7931a;--gold:#ffc65a;--wood:#ffe6b0;--frost:#8fd0ff;--leaf:#b8f0d8;--red:#ff7a5c;
+:root{color-scheme:dark;--sol1:#9945ff;--sol2:#14f195;--violet:#a98bff;--aur:linear-gradient(90deg,#14f195,#8fd0ff 45%,#9945ff);--fire:linear-gradient(100deg,#fff1c9,#ffc65a 30%,#f7931a 65%,#d9480f);--night:#07060a;--night2:#0d0c15;--panel:#13111b;--panel2:#1a1724;--line:rgba(255,236,210,.10);--ink:#f5efe4;--mute:#aaa3b6;--dim:#6f6a7c;--orange:#f7931a;--gold:#ffc65a;--wood:#ffe6b0;--frost:#8fd0ff;--leaf:#b8f0d8;--red:#ff7a5c;
 --disp:"Fraunces",Georgia,"Times New Roman",serif;--sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -271,6 +271,72 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;
 footer p{max-width:62ch}
 .cta-final{text-align:center;display:grid;justify-items:center;gap:18px;background:radial-gradient(700px 380px at 50% 100%,rgba(247,147,26,.16),transparent 70%)}
 .cta-final svg{width:min(260px,60vw);height:auto}
+/* ---- v2: aurora + fire palette, grain, film, holo badge, ticker ---- */
+body::before{content:"";position:fixed;inset:0;z-index:70;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.fire{background:var(--fire);-webkit-background-clip:text;background-clip:text;color:transparent}
+.aurt{background:var(--aur);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cap.hero h1 em{background:var(--fire);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 28px rgba(247,147,26,.45))}
+.tagline{display:inline-flex;align-items:center;gap:10px;margin-bottom:18px;font-weight:600;font-size:14px;padding:6px 14px 6px 8px;border-radius:99px;background:rgba(10,9,16,.55);border:1px solid rgba(143,208,255,.25);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.tagline i{width:22px;height:22px;border-radius:50%;background:conic-gradient(from 200deg,#f7931a,#ffc65a,#14f195,#8fd0ff,#9945ff,#f7931a)}
+.btn.frost{background:linear-gradient(var(--night2),var(--night2)) padding-box,var(--aur) border-box;border:1px solid transparent;color:#e6f6ff}
+.strip b{background:var(--fire);-webkit-background-clip:text;background-clip:text;color:transparent}
+#how::before,#forest::before,#token::before,#roadmap::before,#badge::before,#film::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(247,147,26,.6),rgba(143,208,255,.6),rgba(153,69,255,.6),transparent)}
+.big{background:var(--aur);-webkit-background-clip:text;background-clip:text;color:transparent}
+.supply{background:var(--fire);-webkit-background-clip:text;background-clip:text;color:transparent}
+.how .card{position:relative;overflow:hidden}
+.how .card::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:repeating-radial-gradient(circle,rgba(247,147,26,.16) 0 2px,transparent 2px 10px);opacity:.7}
+.tree .art svg{transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.tree:hover .art svg{transform:rotate(10deg) scale(1.05)}
+.tree:hover{box-shadow:0 20px 60px -20px rgba(247,147,26,.35)}
+.rank1 td{background:linear-gradient(90deg,rgba(255,198,90,.12),transparent 70%)}
+/* film */
+#film{background:radial-gradient(900px 500px at 15% 30%,rgba(247,147,26,.12),transparent 60%),radial-gradient(900px 600px at 90% 80%,rgba(153,69,255,.14),transparent 60%),var(--night)}
+.screen{position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(120% 90% at 30% 40%,#151a2e,#07060a 70%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(16px,3vw,40px);padding:clamp(18px,3vw,40px);min-height:clamp(360px,46vw,560px)}
+@media(max-width:760px){.screen{grid-template-columns:minmax(0,1fr)}}
+.screen .ftree{position:relative;aspect-ratio:1;max-width:520px;width:100%;margin:auto}
+.screen .ftree svg{width:100%;height:100%;display:block;border-radius:18px}
+.flare{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 30% 45%,rgba(255,210,122,.55),transparent 55%);opacity:0;transition:opacity .9s}
+.screen.flash .flare{opacity:1;transition:opacity .08s}
+.fyear{font-family:var(--disp);font-weight:700;font-size:clamp(72px,12vw,160px);line-height:.9;letter-spacing:-.03em;background:var(--fire);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fevent{font-family:var(--disp);font-size:clamp(22px,2.6vw,32px);line-height:1.2;margin-top:14px;min-height:2.5em}
+.fheld{font:500 15px var(--mono);color:var(--frost);margin-top:14px}
+.fhalv{display:inline-block;margin-top:14px;font-size:13px;font-weight:600;color:#1a0d00;background:var(--fire);padding:4px 12px;border-radius:99px;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s}
+.fhalv.on{opacity:1;transform:none}
+.fbar{display:flex;align-items:center;gap:12px;margin-top:16px}
+.fbar button{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--fire);color:#1a0d00;display:grid;place-items:center}
+.ftrack{position:relative;flex:1;height:44px;display:flex;align-items:center}
+.ftrack input{width:100%;margin:0;accent-color:var(--orange)}
+.ftrack .mk{position:absolute;top:2px;width:2px;height:8px;background:var(--gold);border-radius:2px;pointer-events:none}
+.fticks{display:flex;justify-content:space-between;font:12px var(--mono);color:var(--dim);margin:0 0 0 60px}
+/* holo badge */
+.showcase{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:860px){.showcase{grid-template-columns:minmax(0,1fr)}}
+.holo{perspective:1100px;max-width:420px;width:100%;margin:auto}
+.holo-in{--rx:0deg;--ry:0deg;--mx:50%;--my:30%;position:relative;border-radius:26px;padding:16px;background:linear-gradient(160deg,#1d1828,#0b0a12);border:1px solid rgba(255,236,210,.16);transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .25s ease-out;box-shadow:0 40px 80px -30px rgba(0,0,0,.8),0 0 0 1px rgba(255,198,90,.08),0 30px 90px -40px rgba(153,69,255,.55);overflow:hidden}
+.holo-art{aspect-ratio:1;border-radius:16px;overflow:hidden}
+.holo-art svg{width:100%;height:100%;display:block}
+.holo-meta{display:flex;flex-direction:column;gap:2px;padding:14px 6px 4px}
+.holo-meta span{font:600 12px var(--mono);letter-spacing:.2em;color:var(--gold)}
+.holo-meta b{font-family:var(--disp);font-size:26px;font-weight:600}
+.holo-meta small{color:var(--mute);font-size:14px}
+.holo-tag{position:absolute;top:28px;right:28px;font:600 11px var(--mono);letter-spacing:.12em;padding:5px 9px;border-radius:99px;background:rgba(7,6,10,.7);border:1px solid rgba(143,208,255,.4);color:#d9f0ff}
+.foil{position:absolute;inset:0;pointer-events:none;border-radius:inherit;mix-blend-mode:color-dodge;opacity:.55;background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.45),transparent 38%),linear-gradient(115deg,transparent 18%,rgba(20,241,149,.32) 34%,rgba(143,208,255,.3) 44%,rgba(153,69,255,.32) 54%,rgba(247,147,26,.32) 66%,transparent 82%);background-size:100% 100%,220% 220%;background-position:0 0,var(--mx) var(--my)}
+.ladder{display:grid;gap:10px}
+.rung{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 16px;border-radius:16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-align:left;min-height:64px}
+.rung[aria-pressed=true]{border-color:rgba(255,198,90,.6);background:linear-gradient(90deg,rgba(247,147,26,.14),rgba(153,69,255,.08))}
+.rung .disc{justify-self:center;border-radius:50%;background:radial-gradient(circle,#a8480a 0 12%,#f7931a 13% 30%,#ffb340 31% 52%,#ffe6b0 53% 74%,var(--bk) 75%);box-shadow:0 0 18px rgba(247,147,26,.25)}
+.rung b{font-family:var(--disp);font-size:20px;font-weight:600;display:block}
+.rung small{color:var(--mute);font-size:14px}
+.rung em{font-style:normal;font:500 14px var(--mono);color:var(--gold)}
+/* ticker */
+.ticker{overflow:hidden;border-block:1px solid var(--line);background:linear-gradient(90deg,rgba(247,147,26,.05),rgba(153,69,255,.06));mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.track{display:flex;gap:14px;width:max-content;padding:14px 0;animation:tick 70s linear infinite}
+.ticker:hover .track{animation-play-state:paused}
+.tk{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:99px;border:1px solid var(--line);background:rgba(10,9,16,.7);font-size:14px;white-space:nowrap}
+.tk svg{width:36px;height:36px;border-radius:50%}
+.tk b{font-weight:600}.tk span{color:var(--mute)}.tk .h{color:var(--gold)}
+@keyframes tick{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.ticker{overflow-x:auto}.track{animation:none}.holo-in{transform:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 
@@ -281,7 +347,7 @@ footer p{max-width:62ch}
       RINGS
     </a>
     <div class="links">
-      <a href="#how">How it works</a><a href="#demo">Demo</a><a href="#forest">Forest</a><a href="#airdrops">For projects</a><a href="#token">$RINGS</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a>
+      <a href="#film">The years</a><a href="#how">How it works</a><a href="#demo">Demo</a><a href="#badge">Badge</a><a href="#forest">Forest</a><a href="#airdrops">For projects</a><a href="#token">$RINGS</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a>
     </div>
     <a class="btn pri sm" href="#demo">Grow your tree</a>
   </div>
@@ -293,6 +359,7 @@ footer p{max-width:62ch}
     <canvas id="gl" aria-hidden="true"></canvas>
     <div class="flat2d" id="flat2d" aria-hidden="true"></div>
     <div class="cap hero on" data-c="0">
+      <span class="tagline"><i></i><span class="aurt">Bitcoin roots. Solana sky.</span></span>
       <h1>Your Bitcoin,<br>grown into a <em>tree</em>.</h1>
       <p>Prove how much Bitcoin you hold, and how long you've held it, without moving a single sat. Your stack grows into a living tree on Solana. Every year you held is a ring.</p>
       <div class="row"><a class="btn pri" href="#demo">Grow my tree</a><a class="btn frost" href="#preview">Preview any address</a></div>
@@ -300,7 +367,7 @@ footer p{max-width:62ch}
     <div class="cap" data-c="1"><h2>Every year you held is a ring.</h2><p>Your oldest coins set the age of your tree. How much you held each year sets how thick that ring grows. Nobody can fake an old ring: the date is written into Bitcoin itself.</p></div>
     <div class="cap" data-c="2"><h2>Halvings glow.</h2><p>About every four years Bitcoin cuts its new supply in half. Hold through one, and that ring lights up gold. 2012, 2016, 2020, 2024: patience you can see.</p></div>
     <div class="cap" data-c="3"><h2>Fly back through the years.</h2><p>Down the trunk, ring by ring, all the way to 2009, the year Bitcoin was born. The brightest rings are the halvings.</p><span class="yearchip" id="yearchip">2026</span></div>
-    <div class="cap" data-c="4"><h2>Nothing moves. Solana just knows.</h2><p>You sign one message. No transaction, no fee, no coins leave your wallet. A soulbound badge lands in your Solana wallet, and any project can check that you're a real Bitcoiner, not a bot.</p><div class="row"><a class="btn pri" href="#demo">Try the demo</a></div></div>
+    <div class="cap" data-c="4"><h2>Nothing moves. <span class="aurt">Solana</span> just knows.</h2><p>You sign one message. No transaction, no fee, no coins leave your wallet. A soulbound badge lands in your Solana wallet, and any project can check that you're a real Bitcoiner, not a bot.</p><div class="row"><a class="btn pri" href="#demo">Try the demo</a></div></div>
     <div class="prog" aria-hidden="true"><b class="on"></b><b></b><b></b><b></b><b></b></div>
     <div class="scrollhint" id="hint" aria-hidden="true">Scroll to grow<i></i></div>
   </div>
@@ -312,6 +379,25 @@ footer p{max-width:62ch}
   <div><b>5 tiers</b><span>Seed, Sapling, Oak, Redwood, Sequoia</span></div>
   <div><b>1 call</b><span>for any Solana app to check you</span></div>
 </div>
+
+
+<section class="band" id="film">
+  <div class="wrap">
+    <div class="head"><span class="kicker">The Bitcoin years</span><h2>Seventeen years, one tree.</h2><p class="lede">Press play and watch a tree that has held since the very first year grow through every halving, crash and comeback. Every ring is a year of holding.</p><div><span class="sample">Sample holder since 2009</span></div></div>
+    <div class="screen" id="screen">
+      <div class="flare"></div>
+      <div class="ftree" id="filmTree"></div>
+      <div>
+        <div class="fyear" id="fYear">2009</div>
+        <span class="fhalv" id="fHalv">Halving year · this ring will glow</span>
+        <p class="fevent" id="fEvent">Genesis. Block 0 is mined on 3 January.</p>
+        <p class="fheld" id="fHeld"></p>
+      </div>
+    </div>
+    <div class="fbar"><button id="fPlay" aria-label="Play">▶</button><div class="ftrack" id="fTrack"><input type="range" id="fScrub" min="0" max="17" value="0" aria-label="Year"></div></div>
+    <div class="fticks"><span>2009</span><span>2012</span><span>2016</span><span>2020</span><span>2024</span><span id="fEnd">now</span></div>
+  </div>
+</section>
 
 <section class="band" id="how">
   <div class="wrap">
@@ -366,6 +452,17 @@ footer p{max-width:62ch}
   </div>
 </section>
 
+
+<section class="band" id="badge">
+  <div class="wrap">
+    <div class="head"><span class="kicker">The badge</span><h2>Soulbound. One of one.</h2><p class="lede">Your tree lives in your Solana wallet as a badge nobody can buy, sell or copy. The wood comes from your coins, the bark from your tier. Pick a tier to see its tree. Hover over the card to tilt it.</p><div><span class="sample">Sample badges</span></div></div>
+    <div class="showcase">
+      <div class="holo" id="holo"><div class="holo-in" id="holoIn"><div class="holo-art" id="holoArt"></div><span class="holo-tag">SOULBOUND</span><div class="holo-meta"><span>RINGS</span><b id="holoTitle">Oak</b><small id="holoSub"></small></div><div class="foil"></div></div></div>
+      <div class="ladder" id="ladder" role="group" aria-label="Tiers"></div>
+    </div>
+  </div>
+</section>
+
 <section class="band" id="forest">
   <div class="wrap">
     <div class="head"><span class="kicker">The forest</span><h2>No two trees are alike.</h2><p class="lede">Every tree is drawn from its own coins: ring widths from what was held each year, the lean of the wood and the cracks from a private fingerprint. These are sample trees.</p><div><span class="sample">Sample trees</span></div></div>
@@ -374,7 +471,9 @@ footer p{max-width:62ch}
   </div>
 </section>
 
-<section class="band" id="leaders" style="padding-top:0">
+<div class="ticker" aria-label="Sample forest activity"><div class="track" id="track"></div></div>
+
+<section class="band" id="leaders">
   <div class="wrap">
     <div class="head"><span class="kicker">Leaderboard</span><h2>The oldest trees.</h2><p class="lede">Ranked by rings, then by airdrop weight. Old coins outrank big coins here: patience wins.</p><div><span class="sample">Sample leaderboard</span></div></div>
     <div class="tablewrap"><table class="stack" id="board"><thead><tr><th>Rank</th><th>Tree</th><th>Tier</th><th>Rings</th><th>Halvings</th><th>Holding since</th><th>Weight</th></tr></thead><tbody></tbody></table></div>
@@ -488,6 +587,12 @@ footer p{max-width:62ch}
 
 <script src="core.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
