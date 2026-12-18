@@ -1,6 +1,6 @@
 # RINGS: your Bitcoin, grown into a tree
 
-**Live demo:** https://rings-bitcoin-tree.vercel.app (Vercel project `rings-bitcoin-tree`)
+**Live demo:** https://rings-psi.vercel.app (Vercel project `rings`, auto-deploys from `main`, serving `site/vercel/`)
 
 **Prove how much Bitcoin you hold, and how long you've held it, without moving a single sat. Your stack grows into a living tree on Solana, and every year you held is a ring.**
 
@@ -30,7 +30,7 @@ This README is written for a founder, not an engineer. It covers what RINGS is, 
 
 | Folder | What it is | Status |
 |---|---|---|
-| `site/` | The website. `node site/build.mjs` writes `site/public/index.html` (one self-contained file). `site/vercel/` holds the exact files deployed to Vercel (index.html + core.js + app.js). | **Demo.** Wallets are simulated and data is sample, all clearly labelled. "Preview any address" reads live data from mempool.space when the browser can reach it, and falls back to a labelled sample tree when it can't. |
+| `site/` | The website. `node site/build.mjs` writes `site/public/index.html` (one self-contained file). `site/vercel/` holds the files Vercel serves (index.html + core.js + app.js). Every push to `main` redeploys them automatically. | **Demo.** Wallets are simulated and data is sample, all clearly labelled. "Preview any address" reads live data from mempool.space when the browser can reach it, and falls back to a labelled sample tree when it can't. |
 | `core/` | The real engine, in TypeScript: the calculator, the tree-ring art, Bitcoin signature checks, the verifier, and an SDK for projects. | **Real and tested**: 53 automated tests pass. |
 | `programs/rings/` | The Solana program (Anchor, Rust): records badges and answers `check`. | **Real.** It compiles and its 8 unit tests pass. It hasn't been deployed to a live cluster yet (see below). |
 
