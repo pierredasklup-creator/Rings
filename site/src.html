@@ -1,0 +1,813 @@
+<title>RINGS · Bitcoin tree rings</title>
+<meta name="claude:search" content="RINGS is a landing page and live demo for a Solana project that turns proof of long-held Bitcoin into a generative tree-ring badge. Visitors scroll a 3D tree that grows ring by ring, run a simulated wallet flow, preview a tree for any Bitcoin address, browse a forest and leaderboard, and build a sybil-proof airdrop. Dark night sky, Bitcoin orange heartwood and frost-blue leaves.">
+<meta name="description" content="Prove how much Bitcoin you hold, and how long you've held it, without moving a single sat. Your stack grows into a living tree on Solana.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#07060a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%235a1f16'/%3E%3Ccircle cx='16' cy='16' r='12' fill='%23ffe6b0'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23ffb340'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23f7931a'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23a8480a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#07060a;--night2:#0d0c15;--panel:#13111b;--panel2:#1a1724;--line:rgba(255,236,210,.10);--ink:#f5efe4;--mute:#aaa3b6;--dim:#6f6a7c;--orange:#f7931a;--gold:#ffc65a;--wood:#ffe6b0;--frost:#8fd0ff;--leaf:#b8f0d8;--red:#ff7a5c;
+--disp:"Fraunces",Georgia,"Times New Roman",serif;--sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;background:var(--night)}
+body{margin:0;background:var(--night);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--disp);font-weight:600;line-height:1.05;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(32px,4.6vw,52px)}
+h3{font-size:22px;line-height:1.2}
+p{margin:0}
+a{color:var(--frost)}
+code,pre,.mono{font-family:var(--mono)}
+pre{overflow-x:auto}code{overflow-wrap:anywhere}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--frost);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(56px,8vw,120px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));position:relative}
+.lede{color:var(--mute);font-size:17px;max-width:62ch;margin-top:16px}
+.head{display:grid;gap:8px;margin-bottom:clamp(28px,4vw,48px)}
+.kicker{color:var(--orange);font-weight:600;font-size:14px}
+.sample{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--gold);background:rgba(247,147,26,.1);border:1px solid rgba(247,147,26,.28);padding:3px 10px;border-radius:99px;white-space:nowrap}
+.sample::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-weight:600;text-decoration:none;transition:transform .15s,background .15s,border-color .15s}
+.btn:hover{border-color:rgba(255,236,210,.28)}
+.btn.pri{background:linear-gradient(180deg,#ffa63a,#f7931a);color:#1a0d00;border-color:transparent;box-shadow:0 8px 30px rgba(247,147,26,.3)}
+.btn.pri:hover{transform:translateY(-1px)}
+.btn.frost{background:rgba(143,208,255,.12);border-color:rgba(143,208,255,.35);color:#d9f0ff}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.sm{min-height:44px;padding:0 14px;font-size:14px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px}
+
+/* nav */
+nav.top{position:fixed;inset:0 0 auto 0;z-index:50;padding-top:env(safe-area-inset-top,0px)}
+nav.top .in{display:flex;align-items:center;gap:20px;height:64px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));background:rgba(7,6,10,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--disp);font-weight:700;font-size:22px;color:var(--ink);text-decoration:none;letter-spacing:.04em}
+nav.top .links{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+nav.top .links a{color:var(--mute);text-decoration:none;font-size:14px;padding:10px 10px;border-radius:8px;white-space:nowrap;flex:none}
+nav.top .links a:hover{color:var(--ink)}
+@media(max-width:900px){nav.top .links{display:none}nav.top .in .btn{margin-left:auto}}
+
+/* story */
+#story{height:620vh;position:relative;background:var(--night)}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+#gl,.stage .flat2d{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage .flat2d{display:none}
+.stage::after{content:"";position:absolute;inset:auto 0 0 0;height:30%;background:linear-gradient(0deg,rgba(7,6,10,.85),transparent);pointer-events:none}
+.cap{position:absolute;z-index:2;left:max(5vw,16px,env(safe-area-inset-left,0px));right:max(5vw,16px,env(safe-area-inset-right,0px));bottom:clamp(40px,9vh,110px);max-width:620px;opacity:0;transition:opacity .35s,transform .35s;transform:translateY(12px);pointer-events:none}
+.cap.on{opacity:1;transform:none;pointer-events:auto}
+.cap h2{font-size:clamp(34px,5vw,56px);text-shadow:0 2px 30px rgba(0,0,0,.6)}
+.cap p{color:#ddd6e6;font-size:clamp(16px,1.6vw,19px);margin-top:14px;max-width:52ch;text-shadow:0 1px 18px rgba(0,0,0,.8)}
+.cap.hero{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px) + clamp(28px,9vh,110px));max-width:720px}
+.cap.hero h1{font-size:clamp(44px,7.4vw,96px);line-height:.98;letter-spacing:-.02em;text-shadow:0 4px 40px rgba(0,0,0,.6)}
+.cap.hero h1 em{font-style:normal;color:var(--gold)}
+.cap.hero p{font-size:clamp(17px,1.8vw,21px);max-width:46ch}
+.cap .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.yearchip{display:inline-block;font-family:var(--mono);font-size:13px;color:var(--gold);border:1px solid rgba(255,198,90,.35);padding:3px 10px;border-radius:99px;margin-top:16px}
+.scrollhint{position:absolute;z-index:2;left:50%;bottom:18px;transform:translateX(-50%);color:var(--mute);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:opacity .3s}
+.scrollhint i{width:1px;height:26px;background:linear-gradient(var(--mute),transparent)}
+.prog{position:absolute;z-index:2;right:max(2vw,10px);top:50%;transform:translateY(-50%);display:grid;gap:10px}
+.prog b{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.2);transition:background .3s,transform .3s}
+.prog b.on{background:var(--gold);transform:scale(1.5)}
+.flat #story{height:auto}
+.flat .stage{position:relative;height:auto;overflow:visible;padding:calc(64px + env(safe-area-inset-top,0px) + 32px) max(5vw,16px) 40px}
+.flat .stage::after,.flat .scrollhint,.flat .prog,.flat #gl{display:none}
+.flat .stage .flat2d{display:block;position:relative;width:min(520px,100%);height:auto;margin:0 auto 24px}
+.flat2d svg{width:100%;height:auto;display:block}
+.flat .cap{position:relative;inset:auto;opacity:1;transform:none;margin:0 auto 40px;max-width:720px;pointer-events:auto}
+.flat .cap.hero{top:auto}
+
+/* strip */
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-block:1px solid var(--line)}
+.strip div{background:var(--night);padding:26px max(2vw,16px)}
+.strip b{display:block;font-family:var(--disp);font-size:clamp(26px,3vw,36px);color:var(--wood);font-weight:600}
+.strip span{color:var(--mute);font-size:14px}
+@media(max-width:760px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* steps (how) */
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:s}
+.how .card{padding:24px}
+.how .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(247,147,26,.14);color:var(--gold);font-weight:600;font-family:var(--mono);margin-bottom:16px}
+.how p{color:var(--mute);margin-top:8px;font-size:15px}
+@media(max-width:980px){.how{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.how{grid-template-columns:minmax(0,1fr)}}
+
+/* demo */
+#demo{background:radial-gradient(1200px 600px at 80% 0%,rgba(143,208,255,.08),transparent 60%),var(--night2)}
+.demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+@media(max-width:980px){.demo{grid-template-columns:minmax(0,1fr)}}
+.personas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:14px}
+.chip[aria-pressed=true]{background:rgba(247,147,26,.14);border-color:rgba(247,147,26,.5);color:var(--wood)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.step{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--panel);transition:border-color .2s,opacity .2s}
+.step .h{display:flex;align-items:center;gap:12px}
+.step .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:500 13px var(--mono);background:rgba(255,255,255,.06);color:var(--mute)}
+.step h3{font-family:var(--sans);font-size:16px;font-weight:600}
+.step .st{margin-left:auto;font-size:13px;color:var(--dim);text-align:right}
+.step .b{margin-top:12px;display:none}
+.step.active{border-color:rgba(247,147,26,.45);background:linear-gradient(180deg,rgba(247,147,26,.07),var(--panel))}
+.step.active .b,.step.open .b{display:block}
+.step.active .n{background:var(--orange);color:#1a0d00}
+.step.done .n{background:rgba(184,240,216,.16);color:var(--leaf)}
+.step.done .st{color:var(--leaf)}
+.step.locked{opacity:.55}
+.wallets{display:flex;flex-wrap:wrap;gap:8px}
+.msg{background:#0a0910;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:13px/1.55 var(--mono);color:#d8d0c2;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 12px}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+.ok{color:var(--leaf)}
+.prompt{border:1px solid rgba(143,208,255,.35);background:rgba(143,208,255,.07);border-radius:14px;padding:14px;margin-top:12px}
+.prompt b{color:#d9f0ff}
+.viewer{position:sticky;top:84px;padding:18px}
+@media(max-width:980px){.viewer{position:relative;top:0}}
+.treebox{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#07060a}
+.treebox svg{width:100%;height:100%;display:block}
+.treebox .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mute);padding:24px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}
+.stats div{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:10px}
+.stats small{display:block;color:var(--dim);font-size:13px}
+.stats b{font:500 17px var(--mono);color:var(--wood);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div:last-child{grid-column:span 2}}
+.utxos{margin-top:12px;display:grid;gap:6px;max-height:210px;overflow:auto}
+.utxo{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;font:13px var(--mono);padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);animation:pop .35s both}
+.utxo span:first-child{color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.extra{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.badge{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center;margin-top:14px;padding:14px;border-radius:16px;border:1px solid rgba(255,198,90,.35);background:linear-gradient(135deg,rgba(247,147,26,.12),rgba(143,208,255,.06))}
+.badge .mini{width:96px;height:96px;border-radius:12px;overflow:hidden}
+.badge .mini svg{width:100%;height:100%}
+.badge b{font-family:var(--disp);font-size:22px;font-weight:600;display:block}
+.share{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.share input{flex:1 1 200px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#0a0910;padding:0 12px;font-size:14px}
+.toast{color:var(--red);font-size:14px;margin-top:10px}
+
+/* preview */
+.preview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:24px;margin-top:clamp(40px,6vw,72px);padding:clamp(20px,3vw,32px)}
+@media(max-width:860px){.preview{grid-template-columns:minmax(0,1fr)}}
+.field{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.field input{flex:1 1 260px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#0a0910;padding:0 14px;font:16px var(--mono)}
+.src{display:inline-block;font-size:13px;margin-top:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.src.live{color:var(--leaf);border-color:rgba(184,240,216,.4)}
+
+/* forest */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.forest{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
+.tree{padding:10px;border-radius:18px;transition:transform .2s,border-color .2s}
+.tree:hover{transform:translateY(-3px);border-color:rgba(255,198,90,.35)}
+.tree .art{aspect-ratio:1;border-radius:12px;overflow:hidden}
+.tree .art svg{width:100%;height:100%;display:block}
+.tree .meta{display:flex;justify-content:space-between;gap:8px;padding:10px 4px 2px;font-size:14px}
+.tree .meta span{color:var(--mute)}
+
+/* table */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--dim);font-weight:500;font-size:13px}
+tr:last-child td{border-bottom:0}
+td.num{font-family:var(--mono)}
+td .ring{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.rank1 td:first-child{color:var(--gold);font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 16px;padding-inline-start:calc(16px + 8em);text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--dim)}}
+
+/* airdrop builder */
+#airdrops{background:linear-gradient(180deg,var(--night),#0b1220 60%,var(--night))}
+.builder{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px}
+@media(max-width:980px){.builder{grid-template-columns:minmax(0,1fr)}}
+.ctrl{padding:24px;display:grid;gap:22px;align-content:start}
+.ctrl label{display:block;font-weight:600;font-size:15px;margin-bottom:10px}
+.ctrl label small{color:var(--mute);font-weight:400;margin-left:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:14px}
+.seg button[aria-pressed=true]{background:rgba(143,208,255,.14);border-color:rgba(143,208,255,.5);color:#d9f0ff}
+input[type=range]{width:100%;accent-color:var(--orange);height:44px}
+.ctrl input[type=number],.ctrl select{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:#0a0910;padding:0 12px;font-size:16px}
+.result{padding:24px;display:grid;gap:20px;align-content:start}
+.big{font-family:var(--disp);font-size:clamp(48px,7vw,84px);line-height:1;color:var(--frost);font-weight:600}
+.big+p{color:var(--mute)}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:76px minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:14px}
+.bar .t{height:12px;border-radius:99px;background:rgba(255,255,255,.05);overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--orange),var(--gold));transition:width .4s}
+.bar span:last-child{font-family:var(--mono);text-align:right;color:var(--mute)}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kv div{border:1px solid var(--line);border-radius:12px;padding:12px}
+.kv small{display:block;color:var(--dim);font-size:13px}
+.kv b{font:500 18px var(--mono);color:var(--wood)}
+@media(max-width:560px){.kv{grid-template-columns:minmax(0,1fr)}}
+.code{margin-top:20px}
+.tabs{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:14px}
+.tabs button[aria-selected=true]{color:var(--ink);background:var(--panel2)}
+.tabs .copy{margin-left:auto}
+pre.snip{margin:0;background:#08070c;border:1px solid var(--line);border-radius:14px;padding:18px;font:13.5px/1.65 var(--mono);color:#e7dfd2}
+.snip .k{color:var(--frost)}.snip .s{color:var(--gold)}.snip .c{color:var(--dim)}
+
+/* token */
+.tok{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:900px){.tok{grid-template-columns:minmax(0,1fr)}}
+.tok .card{padding:24px}
+.supply{font-family:var(--disp);font-size:clamp(40px,6vw,68px);color:var(--wood);line-height:1}
+.alloc{display:grid;gap:12px;margin-top:22px}
+.alloc .row{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:4px 12px;font-size:15px}
+.alloc .row small{grid-column:1/-1;color:var(--dim);font-size:13px;margin-top:-2px}
+.alloc .row .t{grid-column:1/-1;height:10px;border-radius:99px;background:rgba(255,255,255,.05);overflow:hidden}
+.alloc .row .t i{display:block;height:100%;border-radius:99px}
+.alloc .row b{font-family:var(--mono);text-align:right}
+.flow{display:grid;gap:12px;margin-top:18px}
+.flow div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;padding:14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.flow b{font-family:var(--disp);font-size:28px;color:var(--gold)}
+.flow p{font-size:15px;color:var(--mute)}.flow p strong{color:var(--ink);font-weight:600}
+.risks{margin-top:20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.risks{grid-template-columns:minmax(0,1fr)}}
+.risks .card{padding:20px;border-color:rgba(255,122,92,.25)}
+.risks h3{font-size:18px;color:#ffd0c4}
+.risks p{color:var(--mute);font-size:15px;margin-top:8px}
+
+/* privacy */
+.priv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.priv{grid-template-columns:minmax(0,1fr)}}
+.priv .card{padding:24px}
+.priv ul{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.priv li{padding-left:26px;position:relative;color:#ddd6e6;font-size:15px}
+.priv li::before{content:"";position:absolute;left:0;top:7px;width:12px;height:12px;border-radius:50%;border:2px solid currentColor}
+.priv .see li::before{color:var(--frost)}.priv .chain li::before{color:var(--gold)}.priv .never li::before{color:var(--red);border-radius:2px;transform:rotate(45deg)}
+.trust{margin-top:16px;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:860px){.trust{grid-template-columns:minmax(0,1fr)}}
+.trust p{color:var(--mute);margin-top:8px}
+
+/* roadmap */
+.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;position:relative}
+.road::before{content:"";position:absolute;left:0;right:0;top:15px;height:2px;background:linear-gradient(90deg,var(--orange),var(--gold),var(--frost),rgba(143,208,255,.2))}
+.road>div{padding:0 18px 0 0;position:relative}
+.road .dot{width:32px;height:32px;border-radius:50%;background:var(--night);border:2px solid var(--gold);display:grid;place-items:center;position:relative;margin-bottom:18px}
+.road .dot i{width:12px;height:12px;border-radius:50%;background:var(--gold)}
+.road>div:nth-child(n+3) .dot{border-color:var(--frost)}.road>div:nth-child(n+3) .dot i{background:transparent}
+.road small{color:var(--orange);font-weight:600;font-size:14px}
+.road ul{margin:10px 0 0;padding-left:18px;color:var(--mute);font-size:15px;display:grid;gap:6px}
+@media(max-width:900px){.road{grid-template-columns:minmax(0,1fr);gap:28px}.road::before{left:15px;right:auto;top:0;bottom:0;width:2px;height:auto;background:linear-gradient(var(--orange),var(--frost))}.road>div{padding-left:52px}.road .dot{position:absolute;left:0;top:0}}
+
+/* faq */
+.faq{display:grid;gap:10px;max-width:900px}
+.faq details{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:0 20px}
+.faq summary{cursor:pointer;list-style:none;padding:18px 32px 18px 0;font-weight:600;position:relative;min-height:44px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:0;top:14px;font-size:22px;color:var(--gold);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{color:var(--mute);padding-bottom:18px;max-width:70ch}
+
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:flex-start}
+footer p{max-width:62ch}
+.cta-final{text-align:center;display:grid;justify-items:center;gap:18px;background:radial-gradient(700px 380px at 50% 100%,rgba(247,147,26,.16),transparent 70%)}
+.cta-final svg{width:min(260px,60vw);height:auto}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+
+<nav class="top" aria-label="Main">
+  <div class="in">
+    <a class="logo" href="#top" aria-label="RINGS home">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#5a1f16"/><circle cx="16" cy="16" r="12" fill="#ffe6b0"/><circle cx="16" cy="16" r="9" fill="#ffb340"/><circle cx="16" cy="16" r="9" fill="none" stroke="#fff4d6" stroke-width="1.2"/><circle cx="16" cy="16" r="6" fill="#f7931a"/><circle cx="16" cy="16" r="3" fill="#a8480a"/></svg>
+      RINGS
+    </a>
+    <div class="links">
+      <a href="#how">How it works</a><a href="#demo">Demo</a><a href="#forest">Forest</a><a href="#airdrops">For projects</a><a href="#token">$RINGS</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a>
+    </div>
+    <a class="btn pri sm" href="#demo">Grow your tree</a>
+  </div>
+</nav>
+
+<main id="top">
+<section id="story" aria-label="What RINGS is">
+  <div class="stage">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div class="flat2d" id="flat2d" aria-hidden="true"></div>
+    <div class="cap hero on" data-c="0">
+      <h1>Your Bitcoin,<br>grown into a <em>tree</em>.</h1>
+      <p>Prove how much Bitcoin you hold, and how long you've held it, without moving a single sat. Your stack grows into a living tree on Solana. Every year you held is a ring.</p>
+      <div class="row"><a class="btn pri" href="#demo">Grow my tree</a><a class="btn frost" href="#preview">Preview any address</a></div>
+    </div>
+    <div class="cap" data-c="1"><h2>Every year you held is a ring.</h2><p>Your oldest coins set the age of your tree. How much you held each year sets how thick that ring grows. Nobody can fake an old ring: the date is written into Bitcoin itself.</p></div>
+    <div class="cap" data-c="2"><h2>Halvings glow.</h2><p>About every four years Bitcoin cuts its new supply in half. Hold through one, and that ring lights up gold. 2012, 2016, 2020, 2024: patience you can see.</p></div>
+    <div class="cap" data-c="3"><h2>Fly back through the years.</h2><p>Down the trunk, ring by ring, all the way to 2009, the year Bitcoin was born. The brightest rings are the halvings.</p><span class="yearchip" id="yearchip">2026</span></div>
+    <div class="cap" data-c="4"><h2>Nothing moves. Solana just knows.</h2><p>You sign one message. No transaction, no fee, no coins leave your wallet. A soulbound badge lands in your Solana wallet, and any project can check that you're a real Bitcoiner, not a bot.</p><div class="row"><a class="btn pri" href="#demo">Try the demo</a></div></div>
+    <div class="prog" aria-hidden="true"><b class="on"></b><b></b><b></b><b></b><b></b></div>
+    <div class="scrollhint" id="hint" aria-hidden="true">Scroll to grow<i></i></div>
+  </div>
+</section>
+
+<div class="strip" aria-label="RINGS in numbers">
+  <div><b>0 sats</b><span>moved to prove your stack</span></div>
+  <div><b>1 message</b><span>signed. No transaction, no fee</span></div>
+  <div><b>5 tiers</b><span>Seed, Sapling, Oak, Redwood, Sequoia</span></div>
+  <div><b>1 call</b><span>for any Solana app to check you</span></div>
+</div>
+
+<section class="band" id="how">
+  <div class="wrap">
+    <div class="head"><span class="kicker">How it works</span><h2>Four steps. One signature.</h2><p class="lede">Your Bitcoin stays exactly where it is. RINGS only reads what the Bitcoin blockchain already shows the whole world, and checks that you're the one holding it.</p></div>
+    <div class="how">
+      <div class="card"><div class="n">1</div><h3>Connect two wallets</h3><p>Your Bitcoin wallet (Xverse, Unisat, Leather, OKX…) and your Solana wallet (Phantom, Solflare, Backpack…).</p></div>
+      <div class="card"><div class="n">2</div><h3>Sign one message</h3><p>It says “this Bitcoin address belongs with this Solana wallet.” It is not a transaction. It can't move coins, and it costs nothing.</p></div>
+      <div class="card"><div class="n">3</div><h3>We read your coins</h3><p>From public Bitcoin data: how much you hold, and how long each coin has sat still. That becomes your tier and your rings.</p></div>
+      <div class="card"><div class="n">4</div><h3>Your tree lands on Solana</h3><p>A soulbound badge, unique art, yours forever. It shows your tier and ring count, never your Bitcoin address.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="demo">
+  <div class="wrap">
+    <div class="head"><span class="kicker">Live demo</span><h2>Grow a tree in thirty seconds.</h2><p class="lede">Pick a sample holder and walk through the real flow. The wallets are simulated and the coins are sample data, but the maths and the art are the real RINGS code.</p><div><span class="sample">Demo: simulated wallets, sample coins</span></div></div>
+    <div class="demo">
+      <div>
+        <div class="personas" id="personas" role="group" aria-label="Sample holder"></div>
+        <ol class="steps" id="steps">
+          <li class="step active" data-s="0"><div class="h"><span class="n">1</span><h3>Connect your Bitcoin wallet</h3><span class="st"></span></div>
+            <div class="b"><div class="wallets"><button class="btn sm" data-btc="Xverse">Xverse</button><button class="btn sm" data-btc="Unisat">Unisat</button><button class="btn sm" data-btc="Leather">Leather</button><button class="btn sm" data-btc="OKX">OKX Wallet</button></div><p class="note">Read-only. RINGS never asks for keys or seed words.</p></div></li>
+          <li class="step locked" data-s="1"><div class="h"><span class="n">2</span><h3>Connect your Solana wallet</h3><span class="st"></span></div>
+            <div class="b"><div class="wallets"><button class="btn sm" data-sol="Phantom">Phantom</button><button class="btn sm" data-sol="Solflare">Solflare</button><button class="btn sm" data-sol="Backpack">Backpack</button></div><p class="note">This is where your tree will live.</p></div></li>
+          <li class="step locked" data-s="2"><div class="h"><span class="n">3</span><h3>Sign one message</h3><span class="st"></span></div>
+            <div class="b"><pre class="msg" id="msg"></pre><button class="btn pri sm" id="signBtn">Sign message</button><div id="signPrompt"></div></div></li>
+          <li class="step locked" data-s="3"><div class="h"><span class="n">4</span><h3>Watch your tree grow</h3><span class="st"></span></div>
+            <div class="b"><p class="note" style="margin-top:0">Reading your coins and counting rings…</p><div class="extra"><button class="btn sm" id="replay">Replay growth</button><button class="btn sm" id="merge">Merge another address</button><button class="btn sm" id="move">Move some coins</button></div><p class="note" id="growNote"></p><button class="btn pri sm" id="toMint" style="margin-top:12px">Looks good, next</button></div></li>
+          <li class="step locked" data-s="4"><div class="h"><span class="n">5</span><h3>Mint your soulbound badge</h3><span class="st"></span></div>
+            <div class="b"><button class="btn pri sm" id="mintBtn">Mint on Solana</button><p class="note">One Solana transaction, about 0.002 SOL of storage rent. The badge can't be sold or sent, so it can't be faked by buying one.</p><div id="badgeOut"></div></div></li>
+        </ol>
+        <button class="btn sm" id="reset" style="margin-top:14px">Start over</button>
+      </div>
+      <div class="card viewer" aria-live="polite">
+        <div class="treebox" id="demoTree"><div class="empty">Connect a wallet to plant your seed.</div></div>
+        <div class="stats" id="demoStats"></div>
+        <div class="utxos" id="utxos"></div>
+      </div>
+    </div>
+
+    <div class="card preview" id="preview">
+      <div>
+        <span class="kicker">Preview mode</span>
+        <h2 style="font-size:clamp(28px,3.4vw,40px);margin-top:8px">Paste any public Bitcoin address.</h2>
+        <p class="lede">See the tree it would grow. Nothing is signed, nothing is saved, and no badge is minted: preview trees are for looking only. To mint, you have to prove the address is yours.</p>
+        <form class="field" id="pform"><input id="addr" autocomplete="off" spellcheck="false" placeholder="bc1q… or 1… or 3…" aria-label="Bitcoin address"><button class="btn pri" type="submit">Preview tree</button></form>
+        <div class="extra"><button class="btn sm" id="psample" type="button">Try a sample</button></div>
+        <p class="note" id="pnote">We try live data from mempool.space first. If it can't be reached, you'll see a sample tree seeded from the address, clearly marked.</p>
+      </div>
+      <div><div class="treebox" id="ptree"><div class="empty">Your preview appears here.</div></div><div class="stats" id="pstats"></div><span class="src" id="psrc" hidden></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="forest">
+  <div class="wrap">
+    <div class="head"><span class="kicker">The forest</span><h2>No two trees are alike.</h2><p class="lede">Every tree is drawn from its own coins: ring widths from what was held each year, the lean of the wood and the cracks from a private fingerprint. These are sample trees.</p><div><span class="sample">Sample trees</span></div></div>
+    <div class="filters" id="filters" role="group" aria-label="Filter by tier"></div>
+    <div class="forest" id="forestGrid"></div>
+  </div>
+</section>
+
+<section class="band" id="leaders" style="padding-top:0">
+  <div class="wrap">
+    <div class="head"><span class="kicker">Leaderboard</span><h2>The oldest trees.</h2><p class="lede">Ranked by rings, then by airdrop weight. Old coins outrank big coins here: patience wins.</p><div><span class="sample">Sample leaderboard</span></div></div>
+    <div class="tablewrap"><table class="stack" id="board"><thead><tr><th>Rank</th><th>Tree</th><th>Tier</th><th>Rings</th><th>Halvings</th><th>Holding since</th><th>Weight</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<section class="band" id="airdrops">
+  <div class="wrap">
+    <div class="head"><span class="kicker">For Solana projects</span><h2>Airdrop to real Bitcoiners, not bots.</h2><p class="lede">A bot farm can spin up ten thousand wallets for free. It can't spin up ten thousand Bitcoin stacks that have sat still since 2020. Pick your rules and see who qualifies.</p><div><span class="sample">Sample population of 40,000 trees</span></div></div>
+    <div class="builder">
+      <div class="card ctrl">
+        <div><label>Minimum tier</label><div class="seg" id="segTier"></div></div>
+        <div><label for="minRings">Minimum rings <small id="minRingsV">3 rings</small></label><input type="range" id="minRings" min="0" max="15" value="3"></div>
+        <div><label for="minHalv">Held through halvings <small id="minHalvV">at least 1</small></label><input type="range" id="minHalv" min="0" max="4" value="1"></div>
+        <div><label for="pool">Your airdrop pool <small>tokens of your project</small></label><input type="number" id="pool" min="0" step="1000" value="10000000" inputmode="numeric"></div>
+        <div><label for="split">How to split it</label><select id="split"><option value="weight">By ring weight (older trees get more)</option><option value="equal">Equal share for every tree</option></select></div>
+      </div>
+      <div class="card result">
+        <div><div class="big" id="qN">0</div><p id="qP">trees qualify</p></div>
+        <div class="bars" id="qBars"></div>
+        <div class="kv"><div><small>Typical tree gets</small><b id="qMed">0</b></div><div><small>Oldest tree gets</small><b id="qMax">0</b></div><div><small>Fee in $RINGS</small><b id="qFee">0</b></div></div>
+        <p class="note" id="qFeeNote" style="margin:0"></p>
+      </div>
+    </div>
+    <div class="code" id="sdk">
+      <div class="head" style="margin:clamp(36px,5vw,56px) 0 18px"><h3 style="font-size:clamp(24px,2.6vw,30px)">Drop it into your app.</h3><p class="lede" style="margin-top:4px">One check, from your frontend or straight from your Solana program. The snippet follows your rules above.</p></div>
+      <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="ts">TypeScript</button><button role="tab" aria-selected="false" data-tab="rs">Anchor (CPI)</button><button class="btn sm copy" id="copySnip" type="button">Copy</button></div>
+      <pre class="snip" id="snip"></pre>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="token">
+  <div class="wrap">
+    <div class="head"><span class="kicker">$RINGS</span><h2>Projects pay. Trees earn. Some burns.</h2><p class="lede">Badges are free to mint: you only pay Solana's storage rent. $RINGS is what projects spend to run a drop to the forest, and what the forest earns back.</p><div><span class="sample">Proposed design, not live, not for sale</span></div></div>
+    <div class="tok">
+      <div class="card"><small style="color:var(--mute)">Fixed supply, no minting after launch</small><div class="supply">1,000,000,000</div><div class="alloc" id="alloc"></div></div>
+      <div class="card"><h3>Every gated airdrop fee splits three ways</h3><p class="lede" style="font-size:15px;margin-top:8px">Projects pay in $RINGS, or in SOL that is swapped to $RINGS on the open market automatically.</p>
+        <div class="flow"><div><b>50%</b><p><strong>Burned.</strong> Gone forever. More drops, less supply.</p></div><div><b>40%</b><p><strong>To tree holders</strong>, split by ring weight. Older trees earn more, whales only up to 2×.</p></div><div><b>10%</b><p><strong>Treasury</strong>, to pay for running and auditing the verifiers.</p></div></div>
+        <p class="note">Fee: 1 $RINGS per qualifying wallet, minimum 2,500 per drop. Gating a chat or allowlist is a free read: no fee.</p>
+      </div>
+    </div>
+    <div class="risks">
+      <div class="card"><h3>Demand has to be real</h3><p>$RINGS only has a reason to exist if projects run drops. If nobody uses the forest, fees are zero and nothing burns. We'd rather say that now.</p></div>
+      <div class="card"><h3>v1 trusts one verifier</h3><p>Our verifier signs every tree. If it were hacked or lied, it could issue a fake tree. It can never touch your coins. The roadmap removes this trust step by step.</p></div>
+      <div class="card"><h3>Not an investment</h3><p>$RINGS is a utility token for running drops. Prices can go to zero. Nothing here is financial advice, and the token isn't live.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="privacy" style="background:var(--night2)">
+  <div class="wrap">
+    <div class="head"><span class="kicker">Privacy and safety</span><h2>Is it safe? What can you see?</h2><p class="lede">Short answer: we see what the Bitcoin blockchain already shows everyone. Solana sees your tree, not your address. And nothing you sign can move a coin.</p></div>
+    <div class="priv">
+      <div class="card see"><h3>What our verifier sees</h3><ul><li>The Bitcoin address you choose to prove, during the check</li><li>Its unspent coins and their dates: already public on Bitcoin</li><li>The Solana wallet you're linking to</li></ul></div>
+      <div class="card chain"><h3>What goes on Solana</h3><ul><li>Your tier and ring count</li><li>How many halvings you held through</li><li>A scrambled fingerprint of your addresses that can't be reversed</li><li>An expiry date, so trees stay fresh</li></ul></div>
+      <div class="card never"><h3>What never happens</h3><ul><li>No transaction. No fee on Bitcoin</li><li>No seed words, no private keys, ever</li><li>Your Bitcoin address is never published</li><li>Your exact balance is never published</li></ul></div>
+    </div>
+    <div class="card trust">
+      <div><h3>The exact words you sign</h3><p>Read it before you sign. Any wallet will show you this text. If a site ever asks you to sign something that looks like a transaction, stop.</p><pre class="msg" style="margin-top:14px" id="privMsg"></pre></div>
+      <div><h3>You choose what to reveal</h3><p>Your tree's fingerprint is locked with a secret only you get. Want to prove to one project which addresses stand behind your tree? Share the secret with them, and only them.</p>
+        <h3 style="margin-top:22px">Trees stay honest</h3><p>Moved your coins? The next refresh shows it: your tree loses leaves and rings. Badges expire after 90 days unless you re-sign, which takes ten seconds and costs nothing.</p>
+        <h3 style="margin-top:22px">One coin, one tree</h3><p>An address can only grow one tree at a time. Hold coins in several addresses? Merge them all into a single tree.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="roadmap">
+  <div class="wrap">
+    <div class="head"><span class="kicker">Roadmap</span><h2>From one verifier to none.</h2><p class="lede">v1 ships simple and honest about its trust. Each step after that removes a reason to trust us.</p></div>
+    <div class="road">
+      <div><div class="dot"><i></i></div><small>Now · v1</small><h3>Plant</h3><ul><li>Bitcoin sign-in with BIP-322 and legacy signatures</li><li>One public verifier key</li><li>Soulbound badge and on-chain check</li><li>Devnet, then mainnet</li></ul></div>
+      <div><div class="dot"><i></i></div><small>Next · v1.5</small><h3>Grow</h3><ul><li>$RINGS launch and gated-drop fees</li><li>Airdrop builder for projects</li><li>Badge shows in every wallet (Token-2022)</li><li>Independent security audit</li></ul></div>
+      <div><div class="dot"><i></i></div><small>Later · v2</small><h3>Forest</h3><ul><li>Several independent verifiers</li><li>A tree needs 3 of 5 to agree</li><li>Verifiers stake $RINGS and lose it if they lie</li></ul></div>
+      <div><div class="dot"><i></i></div><small>Goal · v3</small><h3>Old growth</h3><ul><li>Zero-knowledge proofs of Bitcoin ownership</li><li>Solana checks the maths itself</li><li>No verifier left to trust</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="faq" style="background:var(--night2)">
+  <div class="wrap">
+    <div class="head"><span class="kicker">FAQ</span><h2>Questions people ask.</h2></div>
+    <div class="faq">
+      <details><summary>Can signing the message move my Bitcoin?</summary><p>No. A signed message is not a transaction. It proves you control an address, the way a signature on a letter proves you wrote it. It can't send coins, approve spending, or cost a fee.</p></details>
+      <details><summary>What counts as a “ring”?</summary><p>One full year that your oldest coin (at least 0.001 BTC) has sat unspent. Tiny dust doesn't count, so nobody can fake an old tree by receiving dust. If you spend that old coin, the next refresh dates your tree from your next oldest coin.</p></details>
+      <details><summary>What are the tiers?</summary><p>Seed under 0.01 BTC. Sapling from 0.01. Oak from 0.1. Redwood from 1. Sequoia from 10 BTC. Tier is about size, rings are about time. Most projects care about rings more.</p></details>
+      <details><summary>I keep my Bitcoin in several addresses. What now?</summary><p>Sign once for each and merge them into one tree, up to 20 addresses. Each address can only grow one tree, so the same coins can't be counted twice.</p></details>
+      <details><summary>Does it work with exchange balances?</summary><p>No. You have to sign with the address that holds the coins, and exchanges hold the keys for you. If it's not your keys, it's not your tree.</p></details>
+      <details><summary>Which wallets work?</summary><p>Any Bitcoin wallet that can sign a message: Xverse, Unisat, Leather, OKX, Sparrow, Electrum, Ledger and Trezor through those apps. Taproot, native segwit, wrapped segwit and legacy addresses all work. Multisig vaults are on the roadmap.</p></details>
+      <details><summary>Can I sell or send my badge?</summary><p>No, it's soulbound to your Solana wallet. That's the point: if badges could be bought, bots would buy them. You can delete it any time and get the storage rent back.</p></details>
+      <details><summary>How does a project check me?</summary><p>With one call to the RINGS program: “does this wallet hold a tree of at least this tier and this many rings?” It answers yes or no. It never learns your address or balance.</p></details>
+      <details><summary>Is any of this live?</summary><p>Not yet. This site is a demo with sample data. The code for the calculator, the art, the signature checks and the Solana program is written and tested, and goes to devnet next.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="band cta-final">
+  <div id="finalTree" aria-hidden="true"></div>
+  <h2>How old is your Bitcoin?</h2>
+  <p class="lede" style="margin-top:0">Find out in thirty seconds. Nothing moves.</p>
+  <a class="btn pri" href="#demo">Grow my tree</a>
+</section>
+</main>
+
+<footer class="band" style="padding-block:40px">
+  <div class="wrap">
+    <div><a class="logo" href="#top">RINGS</a><p style="margin-top:10px">Everything on this page is a demo. Wallets are simulated, trees, leaderboards and airdrop numbers are sample data, and $RINGS is not live or for sale. Nothing here is financial advice.</p></div>
+    <p>Built on Solana. Proven on Bitcoin.<br>Halving dates: blocks 210,000 to 840,000.</p>
+  </div>
+</footer>
+
+<script>/*__CORE__*/</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NOW=Math.floor(Date.now()/1000);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=new Intl.NumberFormat('en-US');
+const fmtBtc=b=>b>=100?nf.format(Math.round(b))+' BTC':b>=1?b.toFixed(2)+' BTC':b>=0.01?b.toFixed(3)+' BTC':nf.format(Math.round(b*1e8))+' sats';
+const fmtN=n=>n>=1e9?(n/1e9).toFixed(2)+'B':n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e4?(n/1e3).toFixed(1)+'k':nf.format(Math.round(n));
+const sleep=ms=>new Promise(r=>setTimeout(r,RM?Math.min(ms,60):ms));
+const TIERCOL=['#a07a52','#9c8160','#c79a62','#d0704a','#ff9b6a'];
+const B58='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz', B32='qpzry9x8gf2tvdw0s3jn54khce6mua7l';
+const fakeStr=(seed,len,alpha)=>{const r=RC.rng(RC.hash32(seed));let s='';for(let i=0;i<len;i++)s+=alpha[Math.floor(r()*alpha.length)];return s};
+const fakeBtc=seed=>'bc1p'+fakeStr('btc'+seed,58,B32);
+const fakeSol=seed=>fakeStr('sol'+seed,44,B58);
+const short=a=>a.slice(0,6)+'…'+a.slice(-4);
+const year=t=>new Date(t*1000).getUTCFullYear();
+
+/* ---------- Story: 3D or flat ---------- */
+const HERO=RC.analyze(RC.sampleUtxos('rings-hero',{firstYear:2013,btc:6.5,count:7,now:NOW}),NOW);
+function flatStory(){
+  document.documentElement.classList.add('flat');
+  $('#flat2d').innerHTML=RC.renderTree(HERO,{seed:'rings-hero',now:NOW,idPrefix:'fh'});
+}
+function hasGL(){try{const c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl')))}catch(e){return false}}
+const svgImg=svg=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+
+async function story3d(){
+  const T=window.THREE, cv=$('#gl');
+  const renderer=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
+  renderer.setClearColor(0x07060a,1);
+  const scene=new T.Scene();
+  scene.fog=new T.FogExp2(0x07060a,0.028);
+  const cam=new T.PerspectiveCamera(42,1,0.05,200);
+
+  const ctex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);return t};
+  const dotTex=ctex(64,64,(g,w,h)=>{const r=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.45,'rgba(255,255,255,.85)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,h)});
+  // sky glow
+  const glow=new T.Sprite(new T.SpriteMaterial({map:ctex(256,256,(g,w,h)=>{const r=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);r.addColorStop(0,'rgba(143,208,255,.55)');r.addColorStop(.4,'rgba(80,120,190,.18)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,w,h)}),transparent:true,depthWrite:false,fog:false}));
+  glow.scale.set(40,40,1);glow.position.set(0,9,-22);scene.add(glow);
+  // stars
+  {const n=1600,p=new Float32Array(n*3);const r=RC.rng(7);for(let i=0;i<n;i++){const th=r()*Math.PI*2,ph=Math.acos(r()*1.6-0.6),R=50+r()*40;p[i*3]=R*Math.sin(ph)*Math.cos(th);p[i*3+1]=R*Math.cos(ph);p[i*3+2]=R*Math.sin(ph)*Math.sin(th)}
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));scene.add(new T.Points(g,new T.PointsMaterial({color:0xdcebff,size:.22,map:dotTex,transparent:true,opacity:.85,fog:false,depthWrite:false})))}
+  // ground
+  const ground=new T.Mesh(new T.CircleGeometry(14,64),new T.MeshBasicMaterial({map:ctex(256,256,(g,w,h)=>{const r=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);r.addColorStop(0,'#1c1410');r.addColorStop(.5,'#0d0a0c');r.addColorStop(1,'rgba(7,6,10,0)');g.fillStyle=r;g.fillRect(0,0,w,h)}),transparent:true,depthWrite:false}));
+  ground.rotation.x=-Math.PI/2;scene.add(ground);
+  // bark
+  const barkTex=ctex(512,256,(g,w,h)=>{g.fillStyle='#3a2416';g.fillRect(0,0,w,h);const r=RC.rng(3);for(let i=0;i<900;i++){const x=r()*w,l=20+r()*120;g.strokeStyle=r()>.5?'rgba(120,80,50,.55)':'rgba(15,8,4,.6)';g.lineWidth=1+r()*3;g.beginPath();g.moveTo(x,r()*h);g.lineTo(x+(r()-.5)*6,r()*h+l);g.stroke()}});
+  barkTex.wrapS=barkTex.wrapT=T.RepeatWrapping;barkTex.repeat.set(3,1);
+  const trunk=new T.Group();scene.add(trunk);
+  const side=new T.Mesh(new T.CylinderGeometry(1,1.08,1,72,1,true),new T.MeshStandardMaterial({map:barkTex,roughness:.95,metalness:0,transparent:true}));
+  side.position.y=.5;trunk.add(side);
+  scene.add(new T.AmbientLight(0x6f7fa8,.65));
+  const key=new T.DirectionalLight(0xffc489,1.25);key.position.set(-6,9,7);scene.add(key);
+  const rim=new T.DirectionalLight(0x8fd0ff,.9);rim.position.set(6,4,-6);scene.add(rim);
+  // ring cap textures, one per ring count
+  const N=HERO.rings, frames=[];
+  for(let k=0;k<=N;k++){
+    const img=await svgImg(RC.renderTree(HERO,{seed:'rings-hero',upToRing:k,bare:true,label:false,now:NOW,idPrefix:'c'+k}));
+    const c=document.createElement('canvas');c.width=c.height=768;const g=c.getContext('2d');g.drawImage(img,0,0,768,768);
+    // measure disc radius along the middle row
+    const row=g.getImageData(0,Math.round(768*.468),384,1).data;let x=0;while(x<384&&row[x*4+3]<20)x++;
+    const rad=(384-x)/384; const t=new T.CanvasTexture(c);
+    t.repeat.set(rad,rad);t.offset.set(.5-.5*rad,.532-.5*rad);
+    frames.push({t,rad});
+  }
+  const capMat=new T.MeshBasicMaterial({map:frames[0].t,transparent:true});
+  const cap=new T.Mesh(new T.CircleGeometry(1,96),capMat);cap.rotation.x=-Math.PI/2;trunk.add(cap);
+  const capBase=new T.Mesh(new T.CircleGeometry(1,64),new T.MeshBasicMaterial({color:0x2a160c,transparent:true}));capBase.rotation.x=-Math.PI/2;trunk.add(capBase);
+  // canopy
+  const leafN=1500,lp=new Float32Array(leafN*3),lc=new Float32Array(leafN*3);
+  {const r=RC.rng(11),a=new T.Color(0x8fd0ff),b=new T.Color(0xb8f0d8),o=new T.Color(0xffc65a);for(let i=0;i<leafN;i++){const th=r()*Math.PI*2,u=r()*2-1,R=Math.cbrt(r());const s=Math.sqrt(1-u*u);lp[i*3]=3.6*R*s*Math.cos(th);lp[i*3+1]=2.1*R*u;lp[i*3+2]=3.6*R*s*Math.sin(th);const c=r()<.08?o:r()<.6?a:b;lc[i*3]=c.r;lc[i*3+1]=c.g;lc[i*3+2]=c.b}}
+  const lg=new T.BufferGeometry();lg.setAttribute('position',new T.BufferAttribute(lp,3));lg.setAttribute('color',new T.BufferAttribute(lc,3));
+  const leafMat=new T.PointsMaterial({size:.16,map:dotTex,vertexColors:true,transparent:true,opacity:.9,blending:T.AdditiveBlending,depthWrite:false});
+  const canopy=new T.Points(lg,leafMat);scene.add(canopy);
+  // time tunnel: one ring per year, 2009..now, going down
+  const tunnel=new T.Group();scene.add(tunnel);
+  const nowY=new Date().getUTCFullYear(), years=[];for(let y=nowY;y>=2009;y--)years.push(y);
+  const HALV={2012:1,2016:1,2020:1,2024:1};
+  const label=(txt,col)=>{const t=ctex(256,96,(g,w,h)=>{g.font='600 54px Fraunces, Georgia, serif';g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,h/2)});const s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.scale.set(1.5,.56,1);return s};
+  const STEP=2.4, TOP=-1.5, ringMeshes=[], labels=[];
+  years.forEach((y,i)=>{
+    const h=HALV[y], gen=y===2009, py=TOP-i*STEP;
+    const col=new T.Color().setHSL(0.08+0.05*(i/years.length),0.95,h?0.62:0.42+0.12*(1-i/years.length));
+    const m=new T.Mesh(new T.TorusGeometry(h?2.25:2,h?0.075:0.028,8,120),new T.MeshBasicMaterial({color:gen?0xfff1cf:col,transparent:true,opacity:h?1:.75}));
+    m.rotation.x=Math.PI/2;m.position.y=py;tunnel.add(m);ringMeshes.push(m);
+    if(h||gen){const gl=new T.Mesh(new T.TorusGeometry(2.25,0.32,8,120),new T.MeshBasicMaterial({color:0xffb340,transparent:true,opacity:.16,blending:T.AdditiveBlending,depthWrite:false}));gl.rotation.x=Math.PI/2;gl.position.y=py;tunnel.add(gl)}
+    const s=label(gen?'2009 · genesis':h?y+' · halving':String(y),h||gen?'#ffd27a':'#c8a27a');const an=-0.6+i*1.1;s.position.set(Math.cos(an)*3.1,py,Math.sin(an)*3.1);s.userData.y=py;tunnel.add(s);labels.push(s);
+  });
+  {const gd=new T.Mesh(new T.CircleGeometry(1.4,64),new T.MeshBasicMaterial({map:ctex(256,256,(g,w,h)=>{const r=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);r.addColorStop(0,'#fff6dc');r.addColorStop(.35,'#f7931a');r.addColorStop(1,'rgba(247,147,26,0)');g.fillStyle=r;g.fillRect(0,0,w,h)}),transparent:true,blending:T.AdditiveBlending,depthWrite:false}));gd.rotation.x=-Math.PI/2;gd.position.y=TOP-(years.length-1)*STEP-1.2;tunnel.add(gd)}
+  const wall=new T.Mesh(new T.CylinderGeometry(3.4,3.4,years.length*STEP+6,48,1,true),new T.MeshBasicMaterial({map:barkTex,side:T.BackSide,transparent:true,opacity:.0,color:0x7a5030}));
+  wall.position.y=TOP-(years.length*STEP)/2;tunnel.add(wall);
+  const bottomY=TOP-(years.length-1)*STEP;
+
+  // camera keyframes [p, pos, look, upZ]
+  const V=(x,y,z)=>new T.Vector3(x,y,z);
+  const K=[[0,V(0,2.4,10.5),V(0,2.6,0),0],[.24,V(4.6,4.6,8),V(0,3,0),0],[.42,V(.6,11.5,2.2),V(0,4,0),.6],[.52,V(0,9,0.01),V(0,4,0),1],[.62,V(0,4.6,0),V(0,-6,0),1],[1,V(0,bottomY+1.6,0),V(0,bottomY-10,0),1]];
+  const ss=t=>t*t*(3-2*t);
+  let P=0,target=0,W=1,H=1,running=false,visible=true,t0=performance.now();
+  const caps=$$('.cap'), dots=$$('.prog b'), chip=$('#yearchip'), hint=$('#hint');
+  const ranges=[[-1,.1],[.13,.3],[.33,.5],[.55,.8],[.84,2]];
+  function size(){const r=cv.getBoundingClientRect();W=r.width;H=r.height;renderer.setSize(W,H,false);cam.aspect=W/H;cam.fov=W<700?56:42;cam.updateProjectionMatrix()}
+  function progress(){const s=$('#story'),r=s.getBoundingClientRect();return Math.max(0,Math.min(1,-r.top/(r.height-innerHeight)))}
+  let last=performance.now();
+  function frame(now){
+    const dt=Math.min(.1,(now-last)/1000);last=now;
+    P+=(target-P)*(1-Math.exp(-dt*9));if(Math.abs(target-P)<.0005)P=target;
+    const p=P, time=(now-t0)/1000;
+    // growth
+    const g=Math.min(1,p/.3), gi=Math.min(N,Math.floor(g*N+.0001)), f=frames[gi];
+    if(capMat.map!==f.t){capMat.map=f.t;capMat.needsUpdate=true}
+    const R=0.35+0.85*(f.rad/frames[N].rad), Ht=1.5+2.5*ss(g);
+    side.scale.set(R,Ht,R);side.position.y=Ht/2;cap.scale.set(R,R,1);capBase.scale.set(R,R,1);
+    cap.position.y=Ht+.002;capBase.position.y=Ht+.001;
+    canopy.position.y=Ht+1.5;canopy.scale.setScalar(.35+.65*ss(g));canopy.rotation.y=time*.05;
+    const diving=Math.max(0,Math.min(1,(p-.56)/.08));
+    leafMat.opacity=.9*(1-Math.min(1,Math.max(0,(p-.28)/.1)));canopy.visible=leafMat.opacity>.01;
+    side.material.opacity=1-diving;capMat.opacity=1-diving;capBase.material.opacity=1-diving;ground.material.opacity=1-diving;
+    wall.material.opacity=.18*diving;tunnel.visible=p>.5;
+    trunk.rotation.y=time*.06*(1-diving);
+    // camera
+    let i=0;while(i<K.length-2&&p>K[i+1][0])i++;
+    const a=K[i],b=K[i+1],t=ss(Math.max(0,Math.min(1,(p-a[0])/(b[0]-a[0]))));
+    const pos=a[1].clone().lerp(b[1],t), look=a[2].clone().lerp(b[2],t), uz=a[3]+(b[3]-a[3])*t;
+    if(p<.3){pos.x+=Math.sin(time*.2)*.4;}
+    if(W/H<.8&&p<.5){const m=1+.55*(1-Math.max(0,(p-.3)/.2));pos.sub(look).multiplyScalar(m).add(look);look.y+=.8}
+    cam.position.copy(pos);cam.up.set(0,1-uz,-uz).normalize();cam.lookAt(look);
+    // year chip
+    const yi=Math.max(0,Math.min(years.length-1,Math.round((TOP-pos.y)/STEP)));
+    labels.forEach(l=>{const d=l.userData.y-pos.y;l.material.opacity=d<-.5&&d>-11?Math.min(1,(-d-.5)/1.5)*Math.min(1,(11+d)/4):0});
+    if(p>.6)chip.textContent=years[yi]===2009?'2009 · genesis':HALV[years[yi]]?years[yi]+' · halving':String(years[yi]);
+    caps.forEach((c,j)=>c.classList.toggle('on',p>=ranges[j][0]&&p<ranges[j][1]));
+    dots.forEach((d,j)=>d.classList.toggle('on',p>=ranges[j][0]&&p<ranges[j][1]));
+    hint.style.opacity=p>.03?0:1;
+    renderer.render(scene,cam);
+    if(visible&&(Math.abs(target-P)>.0005||true))requestAnimationFrame(frame);else running=false;
+  }
+  function kick(){if(!running&&visible){running=true;requestAnimationFrame(frame)}}
+  addEventListener('scroll',()=>{target=progress();kick()},{passive:true});
+  const ro=new ResizeObserver(()=>{size();kick()});ro.observe(cv);
+  const io=new IntersectionObserver(es=>{visible=es[0].isIntersecting;kick()});io.observe($('#story'));
+  size();target=progress();P=target;kick();
+}
+if(RM||!window.THREE||!hasGL())flatStory();
+else story3d().catch(e=>{console.warn('3D failed, using flat story',e);flatStory()});
+
+/* ---------- Demo ---------- */
+const PERSONAS=[
+  {id:'og',name:'Early OG',firstYear:2013,btc:4.2,count:6},
+  {id:'cycle',name:'Cycle survivor',firstYear:2017,btc:.62,count:5},
+  {id:'dca',name:'Weekly stacker',firstYear:2021,btc:.085,count:9},
+  {id:'new',name:'New pleb',firstYear:2025,btc:.006,count:2},
+  {id:'whale',name:'Quiet whale',firstYear:2014,btc:38,count:7},
+];
+let S;
+const st={persona:PERSONAS[0]};
+function resetDemo(){
+  S={step:0,btcWallet:null,solWallet:null,btc:fakeBtc(st.persona.id),sol:fakeSol(st.persona.id),utxos:[],extra:0,moved:false,a:null,shown:0,anim:0};
+  $$('.step').forEach((el,i)=>{el.className='step '+(i===0?'active':'locked');$('.st',el).textContent=''});
+  $('#demoTree').innerHTML='<div class="empty">Connect a wallet to plant your seed.</div>';
+  $('#demoStats').innerHTML='';$('#utxos').innerHTML='';$('#badgeOut').innerHTML='';$('#signPrompt').innerHTML='';$('#growNote').textContent='';
+  $('#signBtn').disabled=false;$('#mintBtn').disabled=false;
+}
+function go(step,status){
+  const el=$$('.step')[S.step];el.className='step done';$('.st',el).textContent=status;
+  S.step=step;const nx=$$('.step')[step];if(nx)nx.className='step active';
+}
+function renderPersonas(){
+  $('#personas').innerHTML=PERSONAS.map(p=>`<button class="chip" data-p="${p.id}" aria-pressed="${p===st.persona}">${esc(p.name)}</button>`).join('');
+}
+$('#personas').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;st.persona=PERSONAS.find(p=>p.id===b.dataset.p);renderPersonas();resetDemo()});
+function stats(el,a){
+  el.innerHTML=[['Stack, BTC',a?(a.btc>=100?nf.format(Math.round(a.btc)):a.btc>=1?a.btc.toFixed(2):a.btc.toFixed(a.btc<.01?5:3)):'–'],['Coin-days',a?fmtN(a.coinDays):'–'],['Rings',a?a.rings:'–'],['Tier',a?a.tierName:'–'],['Halvings',a?a.halvingsSurvived.length:'–']].map(([k,v])=>`<div><small>${k}</small><b>${esc(v)}</b></div>`).join('');
+}
+function drawDemo(opts={}){
+  $('#demoTree').innerHTML=RC.renderTree(S.a,Object.assign({seed:'demo-'+st.persona.id+S.extra,now:NOW,idPrefix:'dm'},opts));
+}
+function compute(){
+  let u=RC.sampleUtxos(st.persona.id,{firstYear:st.persona.firstYear,btc:st.persona.btc,count:st.persona.count,now:NOW});
+  for(let i=1;i<=S.extra;i++)u=u.concat(RC.sampleUtxos(st.persona.id+'-extra'+i,{btc:st.persona.btc*.4,count:3,now:NOW}));
+  if(S.moved){u=u.slice().sort((a,b)=>a.blockTime-b.blockTime);u=u.slice(Math.ceil(u.length*.6))}
+  S.utxos=u;S.a=RC.analyze(u,NOW);
+}
+async function grow(){
+  const id=++S.anim;
+  compute();
+  const list=$('#utxos');list.innerHTML='';
+  const sorted=S.utxos.slice().sort((a,b)=>a.blockTime-b.blockTime);
+  for(const u of sorted){if(id!==S.anim)return;list.insertAdjacentHTML('beforeend',`<div class="utxo"><span>${esc(u.txid.slice(0,14))}…:${u.vout}</span><span>${esc(fmtBtc(u.value/1e8))}</span><span>since ${new Date(u.blockTime*1000).toISOString().slice(0,7)}</span></div>`);await sleep(110)}
+  for(let k=0;k<=S.a.rings;k++){if(id!==S.anim)return;drawDemo({upToRing:k});stats($('#demoStats'),Object.assign({},S.a,{rings:k}));await sleep(170)}
+  drawDemo();stats($('#demoStats'),S.a);
+}
+$('#steps').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.btc&&S.step===0){b.disabled=true;$('.st',$$('.step')[0]).textContent='Waiting for '+b.dataset.btc+'…';await sleep(650);S.btcWallet=b.dataset.btc;go(1,short(S.btc)+' · sample');b.disabled=false;
+    $('#demoTree').innerHTML='<div class="empty">Seed planted. Now link your Solana wallet.</div>'}
+  if(b.dataset.sol&&S.step===1){b.disabled=true;await sleep(500);S.solWallet=b.dataset.sol;go(2,short(S.sol)+' · sample');b.disabled=false;
+    $('#msg').textContent=RC.buildMessage({btcAddress:S.btc,solanaWallet:S.sol,nonce:fakeStr('n'+S.btc,16,'0123456789abcdef'),issuedAt:new Date().toISOString()})}
+});
+$('#signBtn').addEventListener('click',()=>{
+  $('#signBtn').disabled=true;
+  $('#signPrompt').innerHTML=`<div class="prompt"><b>${esc(S.btcWallet)} (simulated)</b><p class="note" style="margin-top:4px">Sign message? This does not send any bitcoin. Network fee: none.</p><div class="row" style="display:flex;gap:8px;margin-top:10px"><button class="btn pri sm" id="approve">Sign</button><button class="btn sm" id="cancelSign">Cancel</button></div></div>`;
+  $('#cancelSign').onclick=()=>{$('#signPrompt').innerHTML='';$('#signBtn').disabled=false};
+  $('#approve').onclick=async()=>{$('#signPrompt').innerHTML='<p class="note">Checking signature…</p>';await sleep(700);
+    $('#signPrompt').innerHTML='<p class="note ok">Signature checked (BIP-322). Nothing moved. Fee: 0.</p>';await sleep(400);go(3,'Signed, 0 sats moved');grow()};
+});
+$('#replay').onclick=()=>grow();
+$('#merge').onclick=()=>{if(S.extra>=3){$('#growNote').textContent='Demo limit: 3 extra addresses (the real limit is 20).';return}S.extra++;$('#growNote').textContent='Merged address #'+(S.extra+1)+'. Same tree, more coins. Each address can only grow one tree.';grow()};
+$('#move').onclick=async()=>{
+  if(S.moved){S.moved=false;$('#move').textContent='Move some coins';$('#growNote').textContent='Coins back. Tree restored.';grow();return}
+  const before=S.a;S.moved=true;S.anim++;compute();const after=S.a;S.a=before;
+  for(let k=10;k>=0;k--){const keep=(after.leaves+(before.leaves-after.leaves)*k/10)/Math.max(1,before.leaves);$('#demoTree').innerHTML=RC.renderTree(before,{seed:'demo-'+st.persona.id+S.extra,now:NOW,idPrefix:'dm',leafKeep:keep});await sleep(70)}
+  S.a=after;drawDemo();stats($('#demoStats'),after);
+  $('#utxos').innerHTML=S.utxos.slice().sort((a,b)=>a.blockTime-b.blockTime).map(u=>`<div class="utxo"><span>${esc(u.txid.slice(0,14))}…:${u.vout}</span><span>${esc(fmtBtc(u.value/1e8))}</span><span>since ${new Date(u.blockTime*1000).toISOString().slice(0,7)}</span></div>`).join('');
+  $('#move').textContent='Undo the move';
+  $('#growNote').textContent=`You spent your oldest coins. On refresh the tree drops from ${before.rings} to ${after.rings} rings and loses ${Math.max(0,before.leaves-after.leaves)} leaves. Honest trees only.`;
+};
+$('#toMint').onclick=()=>{if(S.step===3){go(4,`${S.a.tierName} · ${S.a.rings} rings`)}};
+$('#mintBtn').onclick=async()=>{
+  $('#mintBtn').disabled=true;$('#badgeOut').innerHTML='<p class="note">Sending to Solana (simulated)…</p>';await sleep(900);
+  const a=S.a, tx=fakeStr('tx'+S.sol+a.rings,64,B58);
+  const share=`My Bitcoin is ${a.rings} ${a.rings===1?'ring':'rings'} old. ${a.tierName} tree, ${a.halvingsSurvived.length} halvings survived. Grow yours at RINGS.`;
+  $('#badgeOut').innerHTML=`<div class="badge"><div class="mini">${RC.renderTree(a,{seed:'demo-'+st.persona.id+S.extra,now:NOW,idPrefix:'bd',label:false})}</div><div><b>${esc(a.tierName)} · ${a.rings} rings</b><p class="note" style="margin-top:2px">Soulbound to ${esc(short(S.sol))} · tx ${esc(tx.slice(0,8))}… · simulated</p></div></div>
+  <div class="share"><input id="shareTxt" readonly value="${esc(share)}" aria-label="Share text"><button class="btn sm" id="copyShare">Copy</button></div>`;
+  $('#copyShare').onclick=()=>copy($('#shareTxt').value,$('#copyShare'));
+  go(5,'Minted');$$('.step')[4].classList.add('open');
+};
+$('#reset').onclick=resetDemo;
+function copy(text,btn){const done=m=>{const o=btn.textContent;btn.textContent=m;setTimeout(()=>btn.textContent=o,1600)};try{navigator.clipboard.writeText(text).then(()=>done('Copied'),()=>done('Select and copy'))}catch(e){done('Select and copy')}}
+renderPersonas();resetDemo();
+
+/* ---------- Preview any address ---------- */
+const ADDR_RE=/^(bc1q[02-9ac-hj-np-z]{38}|bc1q[02-9ac-hj-np-z]{58}|bc1p[02-9ac-hj-np-z]{58}|[13][1-9A-HJ-NP-Za-km-z]{25,34})$/;
+async function preview(addr,forceSample){
+  const note=$('#pnote'),src=$('#psrc');
+  if(!forceSample&&!ADDR_RE.test(addr)){note.innerHTML='<span class="toast">That doesn\'t look like a Bitcoin address. Try one starting with bc1, 1 or 3.</span>';return}
+  note.textContent='Reading coins…';src.hidden=true;
+  let utxos=null,live=false;
+  if(!forceSample){try{const ac=new AbortController();const to=setTimeout(()=>ac.abort(),7000);const r=await fetch('https://mempool.space/api/address/'+encodeURIComponent(addr)+'/utxo',{signal:ac.signal});clearTimeout(to);
+    if(r.ok){const rows=await r.json();if(Array.isArray(rows)){utxos=rows.map(x=>({txid:String(x.txid),vout:+x.vout,value:+x.value,blockTime:x.status&&x.status.confirmed?+x.status.block_time:null}));live=true}}}catch(e){}}
+  if(!utxos)utxos=RC.sampleUtxos('preview:'+addr,{now:NOW});
+  const a=RC.analyze(utxos,NOW);
+  $('#ptree').innerHTML=a.sats>0?RC.renderTree(a,{seed:'preview:'+addr,now:NOW,idPrefix:'pv'}):'<div class="empty">This address holds no coins right now, so there\'s nothing to grow.</div>';
+  stats($('#pstats'),a);
+  src.hidden=false;src.className='src'+(live?' live':'');
+  src.textContent=live?'Live from mempool.space · '+a.utxoCount+' coins':'Sample tree · live data unavailable here';
+  note.textContent=live?'This is what that address would grow. Only its owner can mint it.':(forceSample?'A sample tree from made-up coins.':'Couldn\'t reach mempool.space from this page, so this is a sample tree seeded from the address. On the live site, real coins are read.');
+}
+$('#pform').addEventListener('submit',e=>{e.preventDefault();preview($('#addr').value.trim())});
+$('#psample').onclick=()=>{$('#addr').value='';preview('sample-'+Math.floor(Math.random()*1e6),true)};
+
+/* ---------- Forest + leaderboard ---------- */
+const POP=[];
+{const r=RC.rng(42);for(let i=0;i<360;i++){const fy=2011+Math.floor(Math.pow(r(),.7)*15);const btc=Math.pow(10,r()*4.2-2.6);const u=RC.sampleUtxos('tree'+i,{firstYear:fy,btc,count:2+Math.floor(r()*6),now:NOW});POP.push({id:i+1,a:RC.analyze(u,NOW)})}}
+const forestPick=POP.filter((t,i)=>i%3===0).slice(0,60);
+let tierFilter=-1;
+function renderForest(){
+  $('#filters').innerHTML=[['All',-1]].concat(RC.TIERS.map(t=>[t.name,t.id])).map(([n,v])=>`<button class="chip" data-t="${v}" aria-pressed="${v===tierFilter}">${n}</button>`).join('');
+  const list=[];for(const t of forestPick){if(tierFilter===-1||t.a.tier===tierFilter)list.push(t);if(list.length>=12)break}
+  $('#forestGrid').innerHTML=list.map(t=>`<div class="card tree"><div class="art">${RC.renderTree(t.a,{seed:'tree'+t.id,now:NOW,label:false,idPrefix:'f'+t.id})}</div><div class="meta"><b>Tree #${String(t.id).padStart(4,'0')}</b><span>${t.a.tierName} · ${t.a.rings} rings</span></div></div>`).join('')||'<p class="note">No sample trees in this tier yet.</p>';
+}
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tierFilter=+b.dataset.t;renderForest()});
+renderForest();
+{
+  const top=POP.slice().sort((x,y)=>y.a.rings-x.a.rings||y.a.weight-x.a.weight).slice(0,10);
+  $('#board tbody').innerHTML=top.map((t,i)=>`<tr class="${i===0?'rank1':''}"><td>${i+1}</td><td>Tree #${String(t.id).padStart(4,'0')}</td><td><span class="ring" style="background:${TIERCOL[t.a.tier]}"></span>${t.a.tierName}</td><td class="num">${t.a.rings}</td><td class="num">${t.a.halvingsSurvived.length}</td><td class="num">${year(t.a.oldestTime)}</td><td class="num">${t.a.weight}</td></tr>`).join('');
+}
+$('#finalTree').innerHTML=RC.renderTree(POP.slice().sort((x,y)=>y.a.rings-x.a.rings)[0].a,{seed:'final',now:NOW,label:false,idPrefix:'fin'});
+
+/* ---------- Airdrop builder ---------- */
+const CROWD=[];
+{const r=RC.rng(2026);const H=[2012.91,2016.52,2020.36,2024.3];const nowYf=1970+NOW/31556952;
+ for(let i=0;i<40000;i++){const x=r();const tier=x<.46?0:x<.76?1:x<.92?2:x<.985?3:4;
+  const age=Math.max(0,Math.min(16.5,Math.pow(r(),1.6)*14*(1+tier*.08)));const start=nowYf-age;
+  const rings=Math.floor(age);const halv=H.filter(h=>h>start&&h<nowYf).length;CROWD.push({tier,rings,halv,w:RC.airdropWeight(rings,tier,halv)})}}
+const rule={tier:1,rings:3,halv:1};
+$('#segTier').innerHTML=RC.TIERS.map(t=>`<button data-t="${t.id}" aria-pressed="${t.id===rule.tier}">${t.name}+</button>`).join('');
+$('#segTier').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;rule.tier=+b.dataset.t;$$('#segTier button').forEach(x=>x.setAttribute('aria-pressed',x===b));calc()});
+['minRings','minHalv','pool','split'].forEach(id=>$('#'+id).addEventListener('input',calc));
+let tab='ts';
+function calc(){
+  rule.rings=+$('#minRings').value;rule.halv=+$('#minHalv').value;
+  $('#minRingsV').textContent=rule.rings+(rule.rings===1?' ring':' rings');$('#minHalvV').textContent=rule.halv?'at least '+rule.halv:'any';
+  const pool=Math.max(0,+$('#pool').value||0),mode=$('#split').value;
+  const q=CROWD.filter(c=>c.tier>=rule.tier&&c.rings>=rule.rings&&c.halv>=rule.halv);
+  $('#qN').textContent=nf.format(q.length);$('#qP').textContent=`trees qualify, ${(q.length/CROWD.length*100).toFixed(1)}% of the forest`;
+  const by=[0,0,0,0,0];q.forEach(c=>by[c.tier]++);const mx=Math.max(1,...by);
+  $('#qBars').innerHTML=RC.TIERS.map(t=>`<div class="bar"><span>${t.name}</span><span class="t"><i style="width:${by[t.id]/mx*100}%"></i></span><span>${fmtN(by[t.id])}</span></div>`).join('');
+  let med=0,max=0;
+  if(q.length){if(mode==='equal'){med=max=pool/q.length}else{const W=q.reduce((s,c)=>s+c.w,0);const ws=q.map(c=>c.w).sort((a,b)=>a-b);med=pool*ws[Math.floor(ws.length/2)]/W;max=pool*ws[ws.length-1]/W}}
+  $('#qMed').textContent=fmtN(med);$('#qMax').textContent=fmtN(max);
+  const fee=q.length?Math.max(2500,q.length):0;$('#qFee').textContent=fmtN(fee);
+  $('#qFeeNote').textContent=q.length?`Of that fee: ${fmtN(fee*.5)} burned, ${fmtN(fee*.4)} to tree holders, ${fmtN(fee*.1)} to the treasury.`:'Nobody qualifies. Loosen a rule.';
+  snippet();
+}
+function snippet(){
+  const tn=RC.TIERS[rule.tier].name;
+  const ts=`<span class="k">import</span> { RingsClient } <span class="k">from</span> <span class="s">"@rings/sdk"</span>;
+
+<span class="k">const</span> rings = <span class="k">new</span> RingsClient({ getAccountData });  <span class="c">// any Solana RPC</span>
+
+<span class="k">const</span> isRealBitcoiner = <span class="k">await</span> rings.check(wallet, {
+  minTier: <span class="s">"${tn}"</span>,
+  minRings: ${rule.rings},
+  minHalvings: ${rule.halv},
+});
+<span class="c">// true only for a live, unrevoked RINGS tree. No BTC address ever involved.</span>`;
+  const rs=`<span class="c">// In your Anchor program: gate a claim on a RINGS tree</span>
+<span class="k">let</span> ok = rings::cpi::check(
+    CpiContext::new(ctx.accounts.rings_program.to_account_info(),
+        rings::cpi::accounts::Check {
+            wallet: ctx.accounts.claimer.to_account_info(),
+            badge:  ctx.accounts.rings_badge.to_account_info(), <span class="c">// PDA ["badge", claimer]</span>
+        }),
+    ${rule.tier},  <span class="c">// min tier: ${tn}</span>
+    ${rule.rings},  <span class="c">// min rings</span>
+    ${rule.halv},  <span class="c">// min halvings</span>
+)?.get();
+require!(ok, MyError::NotABitcoiner);`;
+  $('#snip').innerHTML=tab==='ts'?ts:rs;
+}
+$$('.tabs [role=tab]').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tab;$$('.tabs [role=tab]').forEach(x=>x.setAttribute('aria-selected',x===b));snippet()}));
+$('#copySnip').onclick=()=>copy($('#snip').textContent,$('#copySnip'));
+calc();
+
+/* ---------- Token + privacy ---------- */
+const ALLOC=[['Fair launch on Solana',50,'Bonding curve and open liquidity. No presale.','#f7931a'],['Grow rewards',25,'Paid to tree holders by ring weight over 4 years.','#ffc65a'],['Treasury',12,'Verifiers, audits, grants. 3-year vest, multisig.','#8fd0ff'],['Team',10,'1-year cliff, then 3-year vest.','#b8f0d8'],['Verifier security',3,'Staked by v2 verifiers, lost if they lie.','#d0704a']];
+$('#alloc').innerHTML=ALLOC.map(([n,p,s,c])=>`<div class="row"><span>${n}</span><b>${p}%</b><span class="t"><i style="width:${p*2}%;background:${c}"></i></span><small>${s}</small></div>`).join('');
+$('#privMsg').textContent=RC.buildMessage({btcAddress:'bc1p… (your address)',solanaWallet:'(your Solana wallet)',nonce:'8f41c2a09be37d15',issuedAt:'2026-12-18T16:00:00Z'});
+}
+</script>

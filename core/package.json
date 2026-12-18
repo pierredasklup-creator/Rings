@@ -1,0 +1,35 @@
+{
+  "name": "core",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@noble/curves": "^1.9.7",
+    "@noble/hashes": "^1.8.2",
+    "@scure/base": "^1.2.6",
+    "bip322-js": "^4.0.1",
+    "bitcoinjs-lib": "^6.1.10"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@solana/web3.js": "^1.99.0",
+    "@types/node": "^26.6.12",
+    "bitcoinjs-message": "^2.2.0",
+    "ecpair": "^3.0.2",
+    "esbuild": "^0.28.2",
+    "three": "^0.128.0",
+    "tiny-secp256k1": "^2.2.5",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^2.1.9"
+  }
+}
