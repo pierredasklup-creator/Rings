@@ -24,6 +24,7 @@
     "@solana/web3.js": "^1.99.0",
     "@types/node": "^26.6.12",
     "bitcoinjs-message": "^2.2.0",
+    "buffer": "^6.0.3",
     "ecpair": "^3.0.2",
     "esbuild": "^0.28.2",
     "three": "^0.128.0",

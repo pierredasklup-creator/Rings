@@ -327,6 +327,45 @@ body::before{content:"";position:fixed;inset:0;z-index:70;pointer-events:none;op
 .tk svg{width:36px;height:36px;border-radius:50%}
 .tk b{font-weight:600}.tk span{color:var(--mute)}.tk .h{color:var(--gold)}
 @keyframes tick{to{transform:translateX(-50%)}}
+/* pulse */
+.pulse{position:relative;padding-block:clamp(40px,6vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));background:radial-gradient(700px 300px at 85% 0%,rgba(153,69,255,.12),transparent 70%),radial-gradient(600px 300px at 10% 100%,rgba(247,147,26,.1),transparent 70%),var(--night)}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:900px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--leaf);font-weight:600}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--sol2);box-shadow:0 0 0 0 rgba(20,241,149,.6);animation:ping 2s infinite}
+.live.est{color:var(--gold)}.live.est i{background:var(--gold);animation:none}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(20,241,149,0)}100%{box-shadow:0 0 0 0 rgba(20,241,149,0)}}
+.pulse h2{font-size:clamp(28px,3.4vw,40px);margin-top:10px}
+.pulse .ph p{color:var(--mute);margin-top:10px}
+.pstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.pstats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pstats div:first-child{grid-column:span 2}}
+.pstats div{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:rgba(255,255,255,.02)}
+.pstats small{display:block;color:var(--dim);font-size:13px}
+.pstats b{display:block;font:600 clamp(22px,2.6vw,30px) var(--mono);background:var(--fire);-webkit-background-clip:text;background-clip:text;color:transparent;margin-top:2px}
+.epoch{grid-column:1/-1}
+.ebar{height:12px;border-radius:99px;background:rgba(255,255,255,.05);overflow:hidden;border:1px solid var(--line)}
+.ebar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#f7931a,#ffc65a 50%,#8fd0ff 80%,#9945ff);transition:width 1.2s}
+.elab{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:8px;font:12px var(--mono);color:var(--dim)}
+.elab b{color:var(--gold);font-weight:500}
+.blocks{grid-column:1/-1;display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.blk{flex:none;width:132px;padding:12px;border-radius:14px;background:linear-gradient(160deg,rgba(247,147,26,.18),rgba(153,69,255,.10));border:1px solid rgba(255,198,90,.25);font-size:13px}
+.blk b{display:block;font:600 16px var(--mono);color:var(--wood)}
+.blk span{display:block;color:var(--mute)}
+.blk.new{animation:drop .8s cubic-bezier(.2,.8,.2,1)}
+@keyframes drop{from{opacity:0;transform:translateY(-14px) scale(.96)}}
+/* share + own wallet */
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.acts[hidden]{display:none}
+.own{margin-top:22px;padding-top:20px;border-top:1px dashed var(--line)}
+.own h3{font-size:20px}
+.own p{color:var(--mute);font-size:15px;margin-top:6px}
+.wbtn{display:inline-flex;align-items:center;gap:8px}
+.wbtn small{font-weight:500;color:var(--dim);font-size:12px}
+.vok{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px 14px;border-radius:14px;border:1px solid rgba(20,241,149,.35);background:rgba(20,241,149,.07);color:#cffff0;font-size:14px}
+.vok.bad{border-color:rgba(255,122,92,.4);background:rgba(255,122,92,.08);color:#ffd8cc}
+.vok b{display:block}
+.src.ver{color:#cffff0;border-color:rgba(20,241,149,.45)}
+@media(prefers-reduced-motion:reduce){.live i,.blk.new{animation:none}}
 @media(prefers-reduced-motion:reduce){.ticker{overflow-x:auto}.track{animation:none}.holo-in{transform:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
@@ -371,6 +410,15 @@ body::before{content:"";position:fixed;inset:0;z-index:70;pointer-events:none;op
   <div><b>1 call</b><span>for any Solana app to check you</span></div>
 </div>
 
+
+<section class="pulse" id="pulse" aria-label="Live Bitcoin">
+  <div class="wrap pgrid">
+    <div class="ph"><span class="live" id="pLive"><i></i><span id="pSrc">Connecting to the Bitcoin network…</span></span><h2>Bitcoin is growing a ring right now.</h2><p>A new block about every ten minutes. Every 210,000 blocks, a halving. Hold through the next one and your tree gets another glowing ring.</p></div>
+    <div class="pstats"><div><small>Latest block</small><b id="pH">…</b></div><div><small>Next halving, about</small><b id="pD">…</b></div><div><small>Blocks to go</small><b id="pLeft">…</b></div></div>
+    <div class="epoch"><div class="ebar"><i id="pBar"></i></div><div class="elab"><span>Halving 4 · block 840,000</span><b id="pPct"></b><span>Halving 5 · block 1,050,000</span></div></div>
+    <div class="blocks" id="pBlocks" aria-label="Latest blocks"></div>
+  </div>
+</section>
 
 <section class="band" id="film">
   <div class="wrap">
@@ -437,8 +485,15 @@ body::before{content:"";position:fixed;inset:0;z-index:70;pointer-events:none;op
         <form class="field" id="pform"><input id="addr" autocomplete="off" spellcheck="false" placeholder="bc1q… or 1… or 3…" aria-label="Bitcoin address"><button class="btn pri" type="submit">Preview tree</button></form>
         <div class="extra"><button class="btn sm" id="psample" type="button">Try a sample</button></div>
         <p class="note" id="pnote">We try live data from mempool.space first. If it can't be reached, you'll see a sample tree seeded from the address, clearly marked.</p>
+        <div class="own" id="own">
+          <h3>Or prove it's yours, for real.</h3>
+          <p>Sign the RINGS message with your own Bitcoin wallet. Your browser checks the signature itself (BIP-322). Nothing moves, there's no fee, and nothing is sent to us. Minting comes at launch.</p>
+          <div class="wallets" id="ownWallets" style="margin-top:12px"></div>
+          <div id="ownOut"></div>
+        </div>
       </div>
-      <div><div class="treebox" id="ptree"><div class="empty">Your preview appears here.</div></div><div class="stats" id="pstats"></div><span class="src" id="psrc" hidden></span></div>
+      <div><div class="treebox" id="ptree"><div class="empty">Your preview appears here.</div></div><div class="stats" id="pstats"></div><span class="src" id="psrc" hidden></span>
+        <div class="acts" id="pActs" hidden><button class="btn pri sm" id="pDl" type="button">Download my tree</button><a class="btn sm" id="pX" href="#" target="_blank" rel="noopener">Share on X</a><button class="btn sm" id="pLink" type="button">Copy link</button></div></div>
     </div>
   </div>
 </section>
@@ -449,7 +504,7 @@ body::before{content:"";position:fixed;inset:0;z-index:70;pointer-events:none;op
     <div class="head"><span class="kicker">The badge</span><h2>Soulbound. One of one.</h2><p class="lede">Your tree lives in your Solana wallet as a badge nobody can buy, sell or copy. The wood comes from your coins, the bark from your tier. Pick a tier to see its tree. Hover over the card to tilt it.</p><div><span class="sample">Sample badges</span></div></div>
     <div class="showcase">
       <div class="holo" id="holo"><div class="holo-in" id="holoIn"><div class="holo-art" id="holoArt"></div><span class="holo-tag">SOULBOUND</span><div class="holo-meta"><span>RINGS</span><b id="holoTitle">Oak</b><small id="holoSub"></small></div><div class="foil"></div></div></div>
-      <div class="ladder" id="ladder" role="group" aria-label="Tiers"></div>
+      <div><div class="ladder" id="ladder" role="group" aria-label="Tiers"></div><div class="acts"><button class="btn sm" id="hDl" type="button">Download this card</button><a class="btn sm" id="hX" href="#" target="_blank" rel="noopener">Share on X</a></div></div>
     </div>
   </div>
 </section>
@@ -760,6 +815,37 @@ async function story3d(){
 if(RM||!window.THREE||!hasGL())flatStory();
 else story3d().catch(e=>{console.warn('3D failed, using flat story',e);flatStory()});
 
+
+/* ---------- Share helpers: PNG tree card, X intent, links ---------- */
+const SITE='https://rings-psi.vercel.app';
+const xHref=(text,url)=>'https://x.com/intent/post?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(url||SITE);
+const shareText=a=>`My Bitcoin is ${a.rings} ${a.rings===1?'ring':'rings'} old. ${a.tierName} tree, ${a.halvingsSurvived.length} ${a.halvingsSurvived.length===1?'halving':'halvings'} survived. How old is yours?`;
+async function treeCard(a,seed,sub){
+  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0d1020');bg.addColorStop(.6,'#07060a');bg.addColorStop(1,'#120a05');g.fillStyle=bg;g.fillRect(0,0,W,H);
+  const layer=(w,h,fn)=>{const c2=document.createElement('canvas');c2.width=w;c2.height=h;fn(c2.getContext('2d'));return c2};
+  g.drawImage(layer(W,520,x=>{const au=x.createLinearGradient(0,0,W,0);au.addColorStop(0,'rgba(20,241,149,.45)');au.addColorStop(.5,'rgba(143,208,255,.3)');au.addColorStop(1,'rgba(153,69,255,.5)');x.fillStyle=au;x.fillRect(0,0,W,520);
+    x.globalCompositeOperation='destination-in';const f=x.createLinearGradient(0,0,0,520);f.addColorStop(0,'#000');f.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=f;x.fillRect(0,0,W,520)}),0,0);
+  const img=await svgImg(RC.renderTree(a,{seed,now:NOW,label:false,idPrefix:'card'})),S=W-60;
+  g.drawImage(layer(S,S,x=>{x.drawImage(img,0,0,S,S);x.globalCompositeOperation='destination-in';const rg=x.createRadialGradient(S/2,S*.468,S*.3,S/2,S*.468,S*.5);rg.addColorStop(0,'#000');rg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=rg;x.fillRect(0,0,S,S)}),30,40);
+  try{await Promise.all([document.fonts.load('700 96px Fraunces'),document.fonts.load('500 30px Inter'),document.fonts.load('500 26px "JetBrains Mono"')])}catch(e){}
+  g.textAlign='center';
+  g.font='500 26px "JetBrains Mono", monospace';g.fillStyle='#ffc65a';g.fillText('R I N G S',W/2,1080);
+  const fire=g.createLinearGradient(W*.2,0,W*.8,0);fire.addColorStop(0,'#fff1c9');fire.addColorStop(.35,'#ffc65a');fire.addColorStop(.7,'#f7931a');fire.addColorStop(1,'#d9480f');
+  g.font='700 92px Fraunces, Georgia, serif';g.fillStyle=fire;g.fillText(`${a.tierName} · ${a.rings} ${a.rings===1?'ring':'rings'}`,W/2,1180);
+  g.font='500 32px Inter, system-ui, sans-serif';g.fillStyle='#cfe9ff';g.fillText(sub,W/2,1240);
+  g.font='500 26px Inter, system-ui, sans-serif';g.fillStyle='#8a8498';g.fillText('How old is your Bitcoin?  ·  '+SITE.replace('https://',''),W/2,1306);
+  return await new Promise(r=>c.toBlob(r,'image/png'));
+}
+async function deliver(blob,name,btn){
+  const f=new File([blob],name,{type:'image/png'});
+  try{if(navigator.canShare&&matchMedia('(pointer:coarse)').matches&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'My RINGS tree'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+  if(btn){const o=btn.textContent;btn.textContent='Saved';setTimeout(()=>btn.textContent=o,1600)}
+}
+const subLine=a=>`${a.halvingsSurvived.length} ${a.halvingsSurvived.length===1?'halving':'halvings'} survived${a.oldestTime?' · holding since '+year(a.oldestTime):''}`;
+async function downloadTree(a,seed,btn){const o=btn.textContent;btn.textContent='Drawing…';btn.disabled=true;try{await deliver(await treeCard(a,seed,subLine(a)),`rings-${a.tierName.toLowerCase()}-${a.rings}-rings.png`,null);btn.textContent='Saved'}catch(e){btn.textContent='Try again'}btn.disabled=false;setTimeout(()=>btn.textContent=o,1800)}
+
 /* ---------- Demo ---------- */
 const PERSONAS=[
   {id:'og',name:'Early OG',firstYear:2013,btc:4.2,count:6},
@@ -837,8 +923,10 @@ $('#mintBtn').onclick=async()=>{
   const a=S.a, tx=fakeStr('tx'+S.sol+a.rings,64,B58);
   const share=`My Bitcoin is ${a.rings} ${a.rings===1?'ring':'rings'} old. ${a.tierName} tree, ${a.halvingsSurvived.length} halvings survived. Grow yours at RINGS.`;
   $('#badgeOut').innerHTML=`<div class="badge"><div class="mini">${RC.renderTree(a,{seed:'demo-'+st.persona.id+S.extra,now:NOW,idPrefix:'bd',label:false})}</div><div><b>${esc(a.tierName)} · ${a.rings} rings</b><p class="note" style="margin-top:2px">Soulbound to ${esc(short(S.sol))} · tx ${esc(tx.slice(0,8))}… · simulated</p></div></div>
-  <div class="share"><input id="shareTxt" readonly value="${esc(share)}" aria-label="Share text"><button class="btn sm" id="copyShare">Copy</button></div>`;
+  <div class="share"><input id="shareTxt" readonly value="${esc(share)}" aria-label="Share text"><button class="btn sm" id="copyShare">Copy</button></div>
+  <div class="acts"><button class="btn pri sm" id="mDl" type="button">Download my tree</button><a class="btn sm" href="${xHref(shareText(a)+' (demo)')}" target="_blank" rel="noopener">Share on X</a></div>`;
   $('#copyShare').onclick=()=>copy($('#shareTxt').value,$('#copyShare'));
+  {const seed='demo-'+st.persona.id+S.extra;$('#mDl').onclick=e=>downloadTree(a,seed,e.currentTarget)}
   go(5,'Minted');$$('.step')[4].classList.add('open');
 };
 $('#reset').onclick=resetDemo;
@@ -847,10 +935,11 @@ renderPersonas();resetDemo();
 
 /* ---------- Preview any address ---------- */
 const ADDR_RE=/^(bc1q[02-9ac-hj-np-z]{38}|bc1q[02-9ac-hj-np-z]{58}|bc1p[02-9ac-hj-np-z]{58}|[13][1-9A-HJ-NP-Za-km-z]{25,34})$/;
-async function preview(addr,forceSample){
+let PV=null;
+async function preview(addr,forceSample,verified){
   const note=$('#pnote'),src=$('#psrc');
   if(!forceSample&&!ADDR_RE.test(addr)){note.innerHTML='<span class="toast">That doesn\'t look like a Bitcoin address. Try one starting with bc1, 1 or 3.</span>';return}
-  note.textContent='Reading coins…';src.hidden=true;
+  note.textContent='Reading coins…';src.hidden=true;$('#pActs').hidden=true;
   let utxos=null,live=false;
   if(!forceSample){try{const ac=new AbortController();const to=setTimeout(()=>ac.abort(),7000);const r=await fetch('https://mempool.space/api/address/'+encodeURIComponent(addr)+'/utxo',{signal:ac.signal});clearTimeout(to);
     if(r.ok){const rows=await r.json();if(Array.isArray(rows)){utxos=rows.map(x=>({txid:String(x.txid),vout:+x.vout,value:+x.value,blockTime:x.status&&x.status.confirmed?+x.status.block_time:null}));live=true}}}catch(e){}}
@@ -859,10 +948,59 @@ async function preview(addr,forceSample){
   $('#ptree').innerHTML=a.sats>0?RC.renderTree(a,{seed:'preview:'+addr,now:NOW,idPrefix:'pv'}):'<div class="empty">This address holds no coins right now, so there\'s nothing to grow.</div>';
   stats($('#pstats'),a);
   src.hidden=false;src.className='src'+(live?' live':'');
-  src.textContent=live?'Live from mempool.space · '+a.utxoCount+' coins':'Sample tree · live data unavailable here';
+  src.textContent=live?(verified?'Verified with '+verified+' · live from mempool.space · '+a.utxoCount+' coins':'Live from mempool.space · '+a.utxoCount+' coins'):'Sample tree · live data unavailable here';
+  if(verified&&live)src.className='src ver';
+  PV={a,seed:'preview:'+addr,addr,live,forceSample};$('#pActs').hidden=!(a.sats>0);
+  $('#pX').href=xHref((live?shareText(a):shareText(a)+' (sample)'),live&&!forceSample?SITE+'/#tree='+addr:SITE);
+  $('#pLink').hidden=!(live&&!forceSample);
   note.textContent=live?'This is what that address would grow. Only its owner can mint it.':(forceSample?'A sample tree from made-up coins.':'Couldn\'t reach mempool.space from this page, so this is a sample tree seeded from the address. On the live site, real coins are read.');
 }
 $('#pform').addEventListener('submit',e=>{e.preventDefault();preview($('#addr').value.trim())});
+$('#pDl').onclick=e=>{if(PV)downloadTree(PV.a,PV.seed,e.currentTarget)};
+$('#pLink').onclick=e=>{if(PV)copy(SITE+'/#tree='+PV.addr,e.currentTarget)};
+function fromHash(){const m=location.hash.match(/^#tree=([A-Za-z0-9]{25,90})$/);if(!m)return;$('#addr').value=m[1];preview(m[1]);setTimeout(()=>$('#preview').scrollIntoView({behavior:RM?'auto':'smooth'}),300)}
+addEventListener('hashchange',fromHash);fromHash();
+
+/* ---------- Prove it's yours: real Bitcoin wallets ---------- */
+{
+  const unwrap=r=>{if(r&&r.status==='error')throw new Error((r.error&&r.error.message)||'The wallet said no.');return r&&r.result!==undefined?r.result:r};
+  const W=[
+    {id:'xverse',name:'Xverse',has:()=>!!(window.XverseProviders&&window.XverseProviders.BitcoinProvider),url:'https://www.xverse.app/download',
+      async connect(){const r=unwrap(await window.XverseProviders.BitcoinProvider.request('getAccounts',{purposes:['payment','ordinals'],message:'RINGS reads your address to grow your tree.'}));const acc=Array.isArray(r)?r:(r.addresses||[]);const pay=acc.find(x=>x.purpose==='payment')||acc[0];return pay.address},
+      async sign(addr,msg){return unwrap(await window.XverseProviders.BitcoinProvider.request('signMessage',{address:addr,message:msg,protocol:'BIP322'})).signature}},
+    {id:'unisat',name:'Unisat',has:()=>!!window.unisat,url:'https://unisat.io/download',
+      async connect(){return (await window.unisat.requestAccounts())[0]},async sign(addr,msg){return await window.unisat.signMessage(msg,'bip322-simple')}},
+    {id:'leather',name:'Leather',has:()=>!!window.LeatherProvider,url:'https://leather.io/install-extension',
+      async connect(){const r=unwrap(await window.LeatherProvider.request('getAddresses'));const l=r.addresses||[];return (l.find(x=>x.type==='p2wpkh')||l.find(x=>x.symbol==='BTC')).address},
+      async sign(addr,msg){return unwrap(await window.LeatherProvider.request('signMessage',{message:msg,paymentType:'p2wpkh'})).signature}},
+    {id:'okx',name:'OKX Wallet',has:()=>!!(window.okxwallet&&window.okxwallet.bitcoin),url:'https://www.okx.com/web3',
+      async connect(){return (await window.okxwallet.bitcoin.connect()).address},async sign(addr,msg){return await window.okxwallet.bitcoin.signMessage(msg,'bip322-simple')}},
+  ];
+  const box=$('#ownWallets'),out=$('#ownOut');
+  const draw=()=>{box.innerHTML=W.map(w=>w.has()?`<button class="btn sm wbtn" type="button" data-w="${w.id}">${w.name}</button>`:`<a class="btn sm wbtn" href="${w.url}" target="_blank" rel="noopener">${w.name} <small>install</small></a>`).join('')};
+  draw();setTimeout(draw,1200);
+  let checker=null;
+  const loadChecker=()=>checker||(checker=new Promise((res,rej)=>{if(window.RV)return res(window.RV);const sc=document.createElement('script');sc.src='verify.js';sc.onload=()=>window.RV?res(window.RV):rej(new Error('checker missing'));sc.onerror=()=>{checker=null;rej(new Error('Could not load the signature checker.'))};document.head.appendChild(sc)}));
+  const say=(html,bad)=>{out.innerHTML=`<div class="vok${bad?' bad':''}">${html}</div>`};
+  box.addEventListener('click',async e=>{
+    const b=e.target.closest('button[data-w]');if(!b)return;const w=W.find(x=>x.id===b.dataset.w);
+    $$('button',box).forEach(x=>x.disabled=true);
+    try{
+      say('<span>Asking '+esc(w.name)+' for your address…</span>');
+      const addr=await w.connect();if(!addr)throw new Error('No address came back.');
+      loadChecker().catch(()=>{});
+      const msg=RC.buildMessage({btcAddress:addr,solanaWallet:'linked at launch (preview proof)',nonce:Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,'0')).join(''),issuedAt:new Date().toISOString()});
+      say('<span>Check the message in '+esc(w.name)+' and sign it. It is not a transaction.</span>');
+      const sig=await w.sign(addr,msg);if(!sig)throw new Error('No signature came back.');
+      say('<span>Checking the signature in your browser…</span>');
+      const RV=await loadChecker();
+      if(!RV.verify(addr,msg,sig)){say('<span><b>That signature did not check out.</b>Your wallet may have signed with a different address. Try again, or paste the address above to preview it.</span>',true);return}
+      say(`<span><b>Verified: you control ${esc(short(addr))}.</b>Checked with BIP-322 right here in your browser. Nothing moved, no fee, nothing sent to RINGS.</span>`);
+      $('#addr').value=addr;await preview(addr,false,w.name);
+    }catch(err){say('<span><b>Stopped.</b>'+esc((err&&err.message)||'The wallet closed the request.')+'</span>',true)}
+    finally{$$('button',box).forEach(x=>x.disabled=false)}
+  });
+}
 $('#psample').onclick=()=>{$('#addr').value='';preview('sample-'+Math.floor(Math.random()*1e6),true)};
 
 /* ---------- Forest + leaderboard ---------- */
@@ -884,6 +1022,34 @@ renderForest();
 {const hd=[...$$('#board thead th')].map(t=>t.textContent);$$('#board tbody tr').forEach(tr=>[...tr.cells].forEach((c,i)=>c.dataset.l=hd[i]))}
 $('#finalTree').innerHTML=RC.renderTree(POP.slice().sort((x,y)=>y.a.rings-x.a.rings)[0].a,{seed:'final',now:NOW,label:false,idPrefix:'fin'});
 
+
+
+/* ---------- Live Bitcoin pulse ---------- */
+{
+  const H4=840000,H5=1050000,T4=1713571767;
+  const getJ=async u=>{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);try{const r=await fetch(u,{signal:ac.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}};
+  const ago=t=>{const m=Math.max(0,Math.round((Date.now()/1000-t)/60));return m<1?'just now':m===1?'1 min ago':m<60?m+' min ago':Math.round(m/60)+' h ago'};
+  let lastTop=0,timer=null;
+  async function tick(){
+    let blocks=null;try{blocks=await getJ('https://mempool.space/api/v1/blocks')}catch(e){}
+    const live=Array.isArray(blocks)&&blocks.length>0;
+    const h=live?blocks[0].height:Math.floor(H4+(Date.now()/1000-T4)/600);
+    const left=H5-h,when=new Date(Date.now()+left*600*1000);
+    $('#pH').textContent=nf.format(h);$('#pLeft').textContent=nf.format(left);
+    $('#pD').textContent=when.toLocaleDateString('en-US',{month:'short',year:'numeric'});
+    $('#pBar').style.width=Math.min(100,(h-H4)/(H5-H4)*100).toFixed(2)+'%';
+    $('#pPct').textContent=((h-H4)/(H5-H4)*100).toFixed(1)+'% of the way · about '+nf.format(Math.round(left*10/60/24))+' days to go';
+    $('#pLive').className='live'+(live?'':' est');
+    $('#pSrc').textContent=live?'Live from mempool.space':'Estimated from the clock · live data unavailable here';
+    if(live){
+      const isNew=lastTop&&blocks[0].height>lastTop;
+      $('#pBlocks').innerHTML=blocks.slice(0,8).map((b,i)=>`<div class="blk${isNew&&i===0?' new':''}"><b>${nf.format(b.height)}</b><span>${ago(b.timestamp)}</span><span>${nf.format(b.tx_count)} tx</span>${b.extras&&b.extras.pool?`<span>${esc(b.extras.pool.name)}</span>`:''}</div>`).join('');
+      lastTop=blocks[0].height;
+    } else $('#pBlocks').innerHTML='';
+  }
+  const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){tick();clearInterval(timer);timer=setInterval(tick,60000)}else{clearInterval(timer);timer=null}});
+  io.observe($('#pulse'));
+}
 
 /* ---------- Film: the Bitcoin years ---------- */
 {
@@ -918,9 +1084,10 @@ $('#finalTree').innerHTML=RC.renderTree(POP.slice().sort((x,y)=>y.a.rings-x.a.ri
   let cur=2;
   function pick(i){cur=i;const a=trees[i];$('#holoArt').innerHTML=RC.renderTree(a,{seed:'holo-tier'+i,now:NOW,label:false,idPrefix:'ho'});
     $('#holoTitle').textContent=`${a.tierName} · ${a.rings} rings`;$('#holoSub').textContent=`${a.halvingsSurvived.length} halvings survived · soulbound to one wallet`;
-    $$('#ladder .rung').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
+    $$('#ladder .rung').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));$('#hX').href=xHref(`A ${a.tierName} tree on RINGS: ${a.rings} rings of Bitcoin held, proven on Solana without moving a sat.`)}
   $('#ladder').innerHTML=RC.TIERS.map((t,i)=>`<button class="rung" data-i="${i}" aria-pressed="false"><span class="disc" style="--bk:${BK[i]};width:${26+i*8}px;height:${26+i*8}px"></span><span><b>${t.name}</b><small>${['A first seed planted','Taking root','Standing strong','Towering','The giants of the forest'][i]}</small></span><em>${TH[i]}</em></button>`).join('');
   $('#ladder').addEventListener('click',e=>{const b=e.target.closest('.rung');if(b)pick(+b.dataset.i)});
+  $('#hDl').onclick=e=>downloadTree(trees[cur],'holo-tier'+cur,e.currentTarget);
   pick(cur);
   const card=$('#holoIn'),wrap=$('#holo');
   if(!RM){wrap.addEventListener('pointermove',e=>{const r=wrap.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;

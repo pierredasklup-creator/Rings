@@ -5,7 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta property="og:title" content="RINGS · your Bitcoin, grown into a tree">
 <meta property="og:description" content="Prove how much Bitcoin you hold, and how long you've held it, without moving a single sat. Every year you held is a ring.">
-<meta name="twitter:card" content="summary">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rings-psi.vercel.app/">
+<meta property="og:image" content="https://rings-psi.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A glowing Bitcoin tree-ring cross-section under a Solana aurora: How old is your Bitcoin?">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="RINGS · your Bitcoin, grown into a tree">
+<meta name="twitter:description" content="Prove how long you've held your Bitcoin without moving a sat. Every year you held is a ring.">
+<meta name="twitter:image" content="https://rings-psi.vercel.app/og.png">
 <style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 </head>
 <body>
@@ -336,6 +345,45 @@ body::before{content:"";position:fixed;inset:0;z-index:70;pointer-events:none;op
 .tk svg{width:36px;height:36px;border-radius:50%}
 .tk b{font-weight:600}.tk span{color:var(--mute)}.tk .h{color:var(--gold)}
 @keyframes tick{to{transform:translateX(-50%)}}
+/* pulse */
+.pulse{position:relative;padding-block:clamp(40px,6vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));background:radial-gradient(700px 300px at 85% 0%,rgba(153,69,255,.12),transparent 70%),radial-gradient(600px 300px at 10% 100%,rgba(247,147,26,.1),transparent 70%),var(--night)}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:900px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--leaf);font-weight:600}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--sol2);box-shadow:0 0 0 0 rgba(20,241,149,.6);animation:ping 2s infinite}
+.live.est{color:var(--gold)}.live.est i{background:var(--gold);animation:none}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(20,241,149,0)}100%{box-shadow:0 0 0 0 rgba(20,241,149,0)}}
+.pulse h2{font-size:clamp(28px,3.4vw,40px);margin-top:10px}
+.pulse .ph p{color:var(--mute);margin-top:10px}
+.pstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.pstats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pstats div:first-child{grid-column:span 2}}
+.pstats div{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:rgba(255,255,255,.02)}
+.pstats small{display:block;color:var(--dim);font-size:13px}
+.pstats b{display:block;font:600 clamp(22px,2.6vw,30px) var(--mono);background:var(--fire);-webkit-background-clip:text;background-clip:text;color:transparent;margin-top:2px}
+.epoch{grid-column:1/-1}
+.ebar{height:12px;border-radius:99px;background:rgba(255,255,255,.05);overflow:hidden;border:1px solid var(--line)}
+.ebar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#f7931a,#ffc65a 50%,#8fd0ff 80%,#9945ff);transition:width 1.2s}
+.elab{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:8px;font:12px var(--mono);color:var(--dim)}
+.elab b{color:var(--gold);font-weight:500}
+.blocks{grid-column:1/-1;display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.blk{flex:none;width:132px;padding:12px;border-radius:14px;background:linear-gradient(160deg,rgba(247,147,26,.18),rgba(153,69,255,.10));border:1px solid rgba(255,198,90,.25);font-size:13px}
+.blk b{display:block;font:600 16px var(--mono);color:var(--wood)}
+.blk span{display:block;color:var(--mute)}
+.blk.new{animation:drop .8s cubic-bezier(.2,.8,.2,1)}
+@keyframes drop{from{opacity:0;transform:translateY(-14px) scale(.96)}}
+/* share + own wallet */
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.acts[hidden]{display:none}
+.own{margin-top:22px;padding-top:20px;border-top:1px dashed var(--line)}
+.own h3{font-size:20px}
+.own p{color:var(--mute);font-size:15px;margin-top:6px}
+.wbtn{display:inline-flex;align-items:center;gap:8px}
+.wbtn small{font-weight:500;color:var(--dim);font-size:12px}
+.vok{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px 14px;border-radius:14px;border:1px solid rgba(20,241,149,.35);background:rgba(20,241,149,.07);color:#cffff0;font-size:14px}
+.vok.bad{border-color:rgba(255,122,92,.4);background:rgba(255,122,92,.08);color:#ffd8cc}
+.vok b{display:block}
+.src.ver{color:#cffff0;border-color:rgba(20,241,149,.45)}
+@media(prefers-reduced-motion:reduce){.live i,.blk.new{animation:none}}
 @media(prefers-reduced-motion:reduce){.ticker{overflow-x:auto}.track{animation:none}.holo-in{transform:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
@@ -380,6 +428,15 @@ body::before{content:"";position:fixed;inset:0;z-index:70;pointer-events:none;op
   <div><b>1 call</b><span>for any Solana app to check you</span></div>
 </div>
 
+
+<section class="pulse" id="pulse" aria-label="Live Bitcoin">
+  <div class="wrap pgrid">
+    <div class="ph"><span class="live" id="pLive"><i></i><span id="pSrc">Connecting to the Bitcoin network…</span></span><h2>Bitcoin is growing a ring right now.</h2><p>A new block about every ten minutes. Every 210,000 blocks, a halving. Hold through the next one and your tree gets another glowing ring.</p></div>
+    <div class="pstats"><div><small>Latest block</small><b id="pH">…</b></div><div><small>Next halving, about</small><b id="pD">…</b></div><div><small>Blocks to go</small><b id="pLeft">…</b></div></div>
+    <div class="epoch"><div class="ebar"><i id="pBar"></i></div><div class="elab"><span>Halving 4 · block 840,000</span><b id="pPct"></b><span>Halving 5 · block 1,050,000</span></div></div>
+    <div class="blocks" id="pBlocks" aria-label="Latest blocks"></div>
+  </div>
+</section>
 
 <section class="band" id="film">
   <div class="wrap">
@@ -446,8 +503,15 @@ body::before{content:"";position:fixed;inset:0;z-index:70;pointer-events:none;op
         <form class="field" id="pform"><input id="addr" autocomplete="off" spellcheck="false" placeholder="bc1q… or 1… or 3…" aria-label="Bitcoin address"><button class="btn pri" type="submit">Preview tree</button></form>
         <div class="extra"><button class="btn sm" id="psample" type="button">Try a sample</button></div>
         <p class="note" id="pnote">We try live data from mempool.space first. If it can't be reached, you'll see a sample tree seeded from the address, clearly marked.</p>
+        <div class="own" id="own">
+          <h3>Or prove it's yours, for real.</h3>
+          <p>Sign the RINGS message with your own Bitcoin wallet. Your browser checks the signature itself (BIP-322). Nothing moves, there's no fee, and nothing is sent to us. Minting comes at launch.</p>
+          <div class="wallets" id="ownWallets" style="margin-top:12px"></div>
+          <div id="ownOut"></div>
+        </div>
       </div>
-      <div><div class="treebox" id="ptree"><div class="empty">Your preview appears here.</div></div><div class="stats" id="pstats"></div><span class="src" id="psrc" hidden></span></div>
+      <div><div class="treebox" id="ptree"><div class="empty">Your preview appears here.</div></div><div class="stats" id="pstats"></div><span class="src" id="psrc" hidden></span>
+        <div class="acts" id="pActs" hidden><button class="btn pri sm" id="pDl" type="button">Download my tree</button><a class="btn sm" id="pX" href="#" target="_blank" rel="noopener">Share on X</a><button class="btn sm" id="pLink" type="button">Copy link</button></div></div>
     </div>
   </div>
 </section>
@@ -458,7 +522,7 @@ body::before{content:"";position:fixed;inset:0;z-index:70;pointer-events:none;op
     <div class="head"><span class="kicker">The badge</span><h2>Soulbound. One of one.</h2><p class="lede">Your tree lives in your Solana wallet as a badge nobody can buy, sell or copy. The wood comes from your coins, the bark from your tier. Pick a tier to see its tree. Hover over the card to tilt it.</p><div><span class="sample">Sample badges</span></div></div>
     <div class="showcase">
       <div class="holo" id="holo"><div class="holo-in" id="holoIn"><div class="holo-art" id="holoArt"></div><span class="holo-tag">SOULBOUND</span><div class="holo-meta"><span>RINGS</span><b id="holoTitle">Oak</b><small id="holoSub"></small></div><div class="foil"></div></div></div>
-      <div class="ladder" id="ladder" role="group" aria-label="Tiers"></div>
+      <div><div class="ladder" id="ladder" role="group" aria-label="Tiers"></div><div class="acts"><button class="btn sm" id="hDl" type="button">Download this card</button><a class="btn sm" id="hX" href="#" target="_blank" rel="noopener">Share on X</a></div></div>
     </div>
   </div>
 </section>
